@@ -1,8 +1,9 @@
 'use strict'
+DTI25.include(packs)
 const $=s=>document.getElementById(s),f=(x,d=4)=>x.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d}),delta=x=>(x>0?'+':'')+f(x),diff=x=>'<b class="'+(x<0?'down':'up')+'">'+delta(x)+'</b>'
 const gl='Gia Lai',bd='Bình Định',names=[gl,bd],metrics=packs[0].metrics,years=packs.slice(0,3),at=(i,n=gl)=>packs[i].data.find(r=>r.name===n),score=(i,n,j)=>at(i,n).scores[j],label=p=>p.year+' · '+p.data.length+' tỉnh, thành'
 const menu=['Tổng quan','So sánh','Xếp hạng','Dự báo','Kế hoạch','Báo cáo']
-let page=0,metric=0,index=3,start=1,end=2,place=gl,focus=0,scenario={base:DTI25.anchor,growth:DTI25.growth(packs[3]),shift:0,rate:100,target:20,margin:0},plan=[],cutoff='2026-12-31'
+let page=0,metric=0,index=4,start=1,end=2,place=gl,focus=0,scenario={base:DTI25.anchor,growth:DTI25.growth(packs[4]),shift:0,rate:100,target:20,margin:0},plan=[],cutoff='2026-12-31'
 const hero=(title,desc)=>'<div class="hero"><small>DTI PUBLIC　 /　 '+menu[page].toUpperCase()+'</small><h1>'+title+'</h1><p>'+desc+'</p></div>'
 const stats=a=>'<div class="stats">'+a.map(([t,v,s])=>'<div class="kpi"><small>'+t+'</small><strong>'+v+'</strong><small>'+s+'</small></div>').join('')+'</div>'
 const table=(h,r)=>'<div class="scroll"><table><thead><tr>'+h.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+r.map(a=>'<tr class="'+(a.includes(gl)||a.includes(bd)?'marked':'')+'">'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
@@ -78,7 +79,7 @@ return table(['Nhóm','Điểm chốt 2025','Tối đa có dữ liệu','Cần t
 }
 function compare25(){
 const r=compute()
-return hero('Gia Lai 2025–2026','So sánh điểm chốt năm 2025 với phương án cải thiện cho năm 2026.')+tabs25()+stats([['Điểm chốt 2025',f(currentTotal()/100,2),Object.keys(base25).length+' chỉ số trên '+currentMax()+' điểm'],['Kịch bản 2026',f((currentTotal()+r.used)/100,2),'Mục tiêu Top '+scenario.target],['Phân bổ tăng',f(r.used/100,2),'Dư địa '+f(currentMax()-currentTotal()/100,2)],['DTI quy đổi',f(DTI25.anchor),'Chưa gán hạng 2025']])+
+return hero('Gia Lai 2025–2026','So sánh điểm chốt năm 2025 với phương án cải thiện cho năm 2026.')+tabs25()+stats([['Điểm chốt 2025',f(currentTotal()/100,2),Object.keys(base25).length+' chỉ số trên '+currentMax()+' điểm'],['Kịch bản 2026',f((currentTotal()+r.used)/100,2),'Mục tiêu Top '+scenario.target],['Phân bổ tăng',f(r.used/100,2),'Dư địa '+f(currentMax()-currentTotal()/100,2)],['DTI quy đổi',f(DTI25.anchor),'33/34 theo bảng 2025']])+
 '<section><div class="row"><h2>Tổng hợp theo nhóm</h2><button onclick="openStudio(0)">Điều chỉnh dự báo →</button></div><p>Tổng hợp đủ 47 chỉ số. Thứ hạng 2026 là kết quả mô phỏng.</p>'+groupTable25()+'</section>'+breakdown25()
 }
 function projection25(){
@@ -94,7 +95,7 @@ return '<section><div class="row filters"><h2>Gia Lai · Điểm chốt 2025 và
 }
 
 
-let radarIndex=3,radarPeer=''
+let radarIndex=4,radarPeer=''
 function peerOptions(){
  const data=packs[radarIndex].data
  const cities=data.map(x=>x.name).filter(n=>n!==gl).sort((a,b)=>a.replace(/^TP\. /,'').localeCompare(b.replace(/^TP\. /,''),'vi'))
@@ -110,7 +111,7 @@ function changeRadarYear(id){
  $('radarNote').textContent=unavailable?previous+' không có trong bảng này. Đã chuyển sang địa phương đứng đầu.':''
 }
 function radarBlock(){
- return `<section id="radar"><div class="row"><div><h2>So sánh 8 nhóm chỉ số DTI của Gia Lai</h2><small>Điểm từng nhóm trên thang 0–1. Càng xa tâm, điểm càng cao.</small></div>
+ return `<section id="radar"><div class="row"><div><h2>So sánh chỉ số DTI của Gia Lai</h2><small>Bảng 2025 có 3 trụ cột. Chọn 2022–2024 để so sánh 8 nhóm.</small></div>
  <div class="radarFilters">${sel('Năm và phạm vi biểu đồ',packs.map(label),radarIndex,"changeRadarYear(+this.value)")}
  <label>Tỉnh, thành phố so sánh<select id="radarPeer" onchange="radarPeer=this.value;$('radarNote').textContent='';$('radarBody').innerHTML=radarBody()">${peerOptions()}</select></label></div></div>
  <div role="status" id="radarNote"></div>
@@ -118,20 +119,20 @@ function radarBlock(){
 }
 function radarBody(){
  const pack=packs[radarIndex],data=pack.data,peer=(radarPeer&&data.find(x=>x.name===radarPeer))||data.reduce((a,b)=>a.scores[0]>=b.scores[0]?a:b)
- const labels=['Nhận thức số','Thể chế số','Hạ tầng số','Nhân lực số','An toàn thông tin mạng','Chính quyền số','Kinh tế số','Xã hội số']
+ const labels=pack.three?pack.metrics.slice(1):['Nhận thức số','Thể chế số','Hạ tầng số','Nhân lực số','An toàn thông tin mạng','Chính quyền số','Kinh tế số','Xã hội số']
  const peerName=peer.name.replace(/^TP\. /,'')
  const values=[at(radarIndex).scores.slice(1),labels.map((_,j)=>data.reduce((s,r)=>s+r.scores[j+1],0)/data.length),peer.scores.slice(1)]
  const series=[gl,'Trung bình cả nước',peer.name+' (hạng '+peer.rank[0]+')'],colors=['#1858c0','#00786c','#ba590b']
  const differences=labels.map((_,i)=>values[0][i]-values[1][i])
  const lowest=differences.indexOf(Math.min(...differences))
  const gaps=labels.map((_,i)=>values[0][i]-values[2][i])
- const point=(j,v)=>[280+177*v*Math.sin(j*Math.PI/4),224-177*v*Math.cos(j*Math.PI/4)].map(n=>+n.toFixed(2))
+ const point=(j,v)=>[280+177*v*Math.sin(j*2*Math.PI/labels.length),224-177*v*Math.cos(j*2*Math.PI/labels.length)].map(n=>+n.toFixed(2))
  const poly=s=>s.map((v,j)=>point(j,v).join(',')).join(' ')
  const coords=[[280,22],[439,73],[511,218],[440,387],[280,434],[115,387],[49,218],[121,73]]
  const title=(j)=>labels[j]+' — '+series.map((n,i)=>n+' '+f(values[i][j])).join(', ')
  const rings=[1,.8,.6,.4,.2].map((v,i)=>`<polygon points="${poly(labels.map(()=>v))}" stroke="#bfcede" fill="${i%2?'#fff':'#f2f7fb'}"/>`).join('')
  const axes=labels.map((s,j)=>{
-  const [x,y]=point(j,1),[tx,ty]=coords[j],lines=j===2?['Hạ tầng','số']:j===6?['Kinh tế','số']:[s]
+  const [x,y]=point(j,1),[tx,ty]=pack.three?[[280,27],[468,343],[94,343]][j]:coords[j],lines=pack.three?[s]:j===2?['Hạ tầng','số']:j===6?['Kinh tế','số']:[s]
   return `<path d="M280 224L${x} ${y}" stroke="#c6d4e2"/><text x="${tx}" y="${ty}" text-anchor="middle" font-size="17" font-weight="600" fill="#203c59">${lines.map((l,i)=>`<tspan x="${tx}" dy="${i?20:0}">${l}</tspan>`).join('')}</text>`
  }).join('')
  const shapes=[2,1,0].map(k=>`<polygon data-line="${k}" points="${poly(values[k])}" stroke="${colors[k]}" stroke-width="${k?3:4}" stroke-linejoin="round" stroke-dasharray="${['none','9 5','3 5'][k]}" fill="${colors[k]}" fill-opacity="${k?0:.105}"/>`).join('')
@@ -144,14 +145,14 @@ function radarBody(){
  return `<div class="radarLegend">${series.map((n,k)=>`<span style="color:${colors[k]}"><i style="border-top-style:${['solid','dashed','dotted'][k]}"></i>${n}</span>`).join('')}</div>
  <div class="radarGrid"><svg role="img" viewBox="0 0 560 450" aria-label="Biểu đồ radar DTI ${label(pack)} của Gia Lai, trung bình cả nước và ${peer.name}. Xem bảng số liệu kèm theo.">${rings+axes+shapes+ticks+markers}</svg>
  <div class="radarNumbers">${table(['Nhóm chỉ số',gl,'TB cả nước',peerName,'So với '+peerName,'So với TB'],rows)}
- <p>So với <b>${peer.name}</b>, Gia Lai cao hơn ở <b>${gaps.filter(x=>x>0).length}</b> nhóm, bằng điểm ở <b>${gaps.filter(x=>x===0).length}</b> nhóm và thấp hơn ở <b>${gaps.filter(x=>x<0).length}</b> nhóm. Gia Lai vượt trung bình cả nước ở ${differences.filter(x=>x>0).length}/8 nhóm. ${differences[lowest]<0?'Nhóm '+labels[lowest]+' thấp hơn trung bình nhiều nhất ('+f(-differences[lowest])+' điểm).':''}</p></div></div>
+ <p>So với <b>${peer.name}</b>, Gia Lai cao hơn ở <b>${gaps.filter(x=>x>0).length}</b> nhóm, bằng điểm ở <b>${gaps.filter(x=>x===0).length}</b> nhóm và thấp hơn ở <b>${gaps.filter(x=>x<0).length}</b> nhóm. Gia Lai vượt trung bình cả nước ở ${differences.filter(x=>x>0).length}/${labels.length} nhóm. ${differences[lowest]<0?'Nhóm '+labels[lowest]+' thấp hơn trung bình nhiều nhất ('+f(-differences[lowest])+' điểm).':''}</p></div></div>
  <small>DTI tổng thể năm ${pack.year} · Gia Lai ${f(at(radarIndex).scores[0])} (hạng ${at(radarIndex).rank[0]}/${data.length}) · ${peer.name} ${f(peer.scores[0])} (hạng ${peer.rank[0]}/${data.length}). Hai cột chênh lệch lấy điểm Gia Lai trừ điểm của ${peer.name} và trung bình cộng ${data.length} tỉnh, thành.</small>`
 }
 
 
 function overview(){
 let ref=referencePack(),a=ref.data.find(x=>x.name===gl),b=at(2),c=at(2,bd),avg=ref.data.reduce((s,x)=>s+x.scores[0],0)/34
-return (location.origin==='https://mr52114.github.io'?'<section><h2>Địa chỉ mới của DTI Gia Lai</h2><p>Nếu đã lưu kế hoạch riêng, hãy xuất bản lưu trên trang này rồi nhập ở mục Quản trị và báo cáo tại địa chỉ mới.</p><div class="row"><button onclick="archiveBrowser()">Xuất bản lưu trình duyệt</button><a href="https://dtigialai.github.io/" target="_blank" rel="noopener noreferrer">Mở dtigialai.github.io</a></div></section>':'')+hero('Chỉ số chuyển đổi số Gia Lai','Tra cứu DTI 2022–2024, điểm chốt Gia Lai 2025 và kịch bản năm 2026.')+DTI25.panel(ref)+stats([['Gia Lai · 2025',f(DTI25.anchor),'700,82 / 1.000 điểm'],['Trung bình cấp tỉnh',f(.7681),'Năm 2025'],['Hà Nội · 2025',f(.8879),'Điểm DTI tổng thể'],['Dư địa lý thuyết',f(299.18,2),'47 chỉ số · thang 1.000']])+introStudio()+radarBlock()+summary25()+
+return (location.origin==='https://mr52114.github.io'?'<section><h2>Địa chỉ mới của DTI Gia Lai</h2><p>Nếu đã lưu kế hoạch riêng, hãy xuất bản lưu trên trang này rồi nhập ở mục Quản trị và báo cáo tại địa chỉ mới.</p><div class="row"><button onclick="archiveBrowser()">Xuất bản lưu trình duyệt</button><a href="https://dtigialai.github.io/" target="_blank" rel="noopener noreferrer">Mở dtigialai.github.io</a></div></section>':'')+hero('Chỉ số chuyển đổi số Gia Lai','Tra cứu DTI 2022–2025, điểm chốt Gia Lai 2025 và kịch bản năm 2026.')+DTI25.panel(ref)+stats([['Gia Lai · 2025',f(DTI25.anchor),'700,82 / 1.000 điểm'],['Trung bình cấp tỉnh',f(.7681),'Năm 2025'],['Hà Nội · 2025',f(.8879),'Điểm DTI tổng thể'],['Dư địa lý thuyết',f(299.18,2),'47 chỉ số · thang 1.000']])+introStudio()+radarBlock()+summary25()+
 '<div class="dual"><section><h2>Diễn biến DTI tổng thể</h2><small>Cùng phạm vi 63 tỉnh, thành trước hợp nhất</small>'+chart(0)+'<button onclick="show25=false;go(1)">So sánh từng chỉ số →</button></section><section><div class="row"><h2>Gia Lai theo 8 nhóm</h2><small>Điểm chốt 2025</small></div>'+groups.map(g=>{const v=items.filter(i=>i.group===g.id),n=v.reduce((a,i)=>a+DTI25.final[i.id],0),m=v.reduce((a,i)=>a+i.max,0);return '<div class="row"><span>'+g.name+'</span><b>'+f(n,2)+' / '+m+'</b></div>'+bar(n/m,'#2064c5')}).join('')+'</section></div><section><h2>Phạm vi dữ liệu</h2>Hai bảng năm 2024 phản ánh địa giới khác nhau. Bảng 34 tỉnh sử dụng kết quả quy đổi sau hợp nhất. Không coi chênh lệch giữa hai bảng là mức tăng trưởng theo thời gian.<div class="quick"><button onclick="go(2)">Xếp hạng toàn quốc</button><button class="go" onclick="openStudio(0)">Thử mục tiêu 2026 →</button></div></section>'
 }
 function compare(){
@@ -162,19 +163,20 @@ return hero('Gia Lai và Bình Định','Đối chiếu cùng phạm vi 63 tỉn
 }
 function rank(){
 let p=packs[index]
-return hero('Xếp hạng toàn quốc','Dấu — nghĩa là không có hạng công bố. Bảng không có hạng được sắp theo điểm.')+DTI25.panel(referencePack())+'<section><div class="row filters">'+sel('Năm và phạm vi',packs.map(label),index,'index=+this.value;draw()')+ms()+'<label>Tìm địa phương<input type="search" oninput="ranks(this.value)" placeholder="Ví dụ: Gia Lai"></label><button onclick="window.print()">In / PDF</button></div><div id="list"></div></section>'
+if(metric>=p.metrics.length)metric=0
+return hero('Xếp hạng toàn quốc','Dấu — nghĩa là không có hạng công bố. Bảng không có hạng được sắp theo điểm.')+DTI25.panel(referencePack())+'<section><div class="row filters">'+sel('Năm và phạm vi',packs.map(label),index,'index=+this.value;metric=0;draw()')+sel('Chỉ số',p.metrics,metric,'metric=+this.value;draw()')+'<label>Tìm địa phương<input type="search" oninput="ranks(this.value)" placeholder="Ví dụ: Gia Lai"></label><button onclick="window.print()">In / PDF</button></div><div id="list"></div></section>'
 }
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d')
 function ranks(q=''){
 let p=packs[index],r=p.data.filter(x=>norm(x.name).includes(norm(q.trim()))).sort((x,y)=>x.rank[metric]-y.rank[metric]||y.scores[metric]-x.scores[metric])
-$('list').innerHTML=r.length?table(['Hạng','Địa phương',metrics[metric],'Chi tiết'],r.map(x=>[x.rank[metric],x.name,f(x.scores[metric])+bar(x.scores[metric],x.name===gl?'#c65317':x.name===bd?'#00877b':'#2064c5'),'<button onclick="detailAt('+p.data.indexOf(x)+')">Xem 8 nhóm</button>'])):'Không tìm thấy địa phương.'
+$('list').innerHTML=r.length?table(['Hạng','Địa phương',p.metrics[metric],'Chi tiết'],r.map(x=>[x.rank[metric],x.name,f(x.scores[metric])+bar(x.scores[metric],x.name===gl?'#c65317':x.name===bd?'#00877b':'#2064c5'),'<button onclick="detailAt('+p.data.indexOf(x)+')">Xem chi tiết</button>'])):'Không tìm thấy địa phương.'
 }
 function detailAt(i){
 let p=packs[index],x=p.data[i]
-$('detail').innerHTML='<div class="row"><h2>'+x.name+' · '+label(p)+'</h2><button onclick="$(\'detail\').close()">Đóng</button></div>'+table(['Chỉ số','Điểm','Hạng'],metrics.map((m,j)=>[m,f(x.scores[j]),x.rank[j]]))
+$('detail').innerHTML='<div class="row"><h2>'+x.name+' · '+label(p)+'</h2><button onclick="$(\'detail\').close()">Đóng</button></div>'+table(['Chỉ số','Điểm','Hạng'],p.metrics.map((m,j)=>[m,f(x.scores[j]),x.rank[j]]))
 $('detail').showModal()
 }
-const initial={base:DTI25.anchor,growth:DTI25.growth(packs[3]),shift:0,rate:100,target:20,margin:0}
+const initial={base:DTI25.anchor,growth:DTI25.growth(packs[4]),shift:0,rate:100,target:20,margin:0}
 let fixed={},studioTab=0,scoreFilter=0,scoreGroup=0,planFilter=0,agency='',since='2026-01-01',edits={},scoreSearch='',taskSearch=''
 const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const pts=n=>f(n/100,2), dayVN=s=>s.split('-').reverse().join('/'),totalOf=(a,fn)=>a.reduce((s,t)=>s+fn(t),0)
@@ -1187,7 +1189,7 @@ const Assessment=(()=>{
 
 
 const Hub=(()=>{
-const M=DTIData,seed=M.orig(packs,items,{}),local=location.pathname.startsWith('/workspace/')
+const M=DTIData,seed=M.orig(packs.filter(p=>!p.three),items,{}),local=location.pathname.startsWith('/workspace/')
 let state,d,t='national',q='',dirty=false,view=[],publishedRev=0
 const titles={national:'Xếp hạng',frame:'Khung chỉ số',self:'Điểm tự chấm',units:'Đơn vị',periods:'Kỳ đánh giá'}
 const button=(label,fn,cl='')=>`<button type="button" class="${cl}" onclick="Hub.${fn}">${label}</button>`
@@ -1206,16 +1208,16 @@ async function refresh(){
  try{
  const source=await api('dashboard')
  const next=M.check({...seed,...source},seed,true)
- const fresh=M.series(next,packs)
+ const fresh=DTI25.include(M.series(next,packs))
  if(fresh.slice(0,4).some((v,i)=>v.year!==seed.national[[0,63,126,189][i]][0]||v.scope!==[63,63,63,34][i]))throw Error('Phạm vi không được hỗ trợ')
- fresh.forEach((p,i)=>{if(packs[i])Object.assign(packs[i],p);else packs.push(p)})
+ fresh.forEach((p,i)=>{if(packs[i])Object.assign(packs[i],{three:false},p);else packs.push(p)})
  packs.length=fresh.length
 
 
  for(const [id,gain] of Object.entries(fixed))if(gain>gap25(items.find(x=>x.id===id))){saveError='Mức ghim cũ vượt dư địa mới. Hãy rà soát trước khi lưu.';break}
  const ref=referencePack(),prior=initial.base
  initial.base=ref.year===2025?ref.data.find(x=>x.name===gl).scores[0]:DTI25.anchor;initial.growth=DTI25.growth(ref)
- if(!revision&&scenario.base===prior&&scenario.growth?.method==='flat')scenario={...scenario,base:initial.base,growth:initial.growth};if(ref.year===2025&&index===3){index=packs.indexOf(ref);radarIndex=index}
+ if(!revision&&scenario.base===prior&&scenario.growth?.method==='flat')scenario={...scenario,base:initial.base,growth:initial.growth}
  if(!shareMode()&&!$('detail').open&&[0,1,2].includes(page)&&!document.activeElement.matches('input,select,textarea'))draw()
  }catch(e){if(!local||location.hash==='#du-lieu')$('view').insertAdjacentHTML('afterbegin','<p role="status">Đang dùng dữ liệu dự phòng. Chưa tải được bản công bố mới nhất.</p>')}
 }
