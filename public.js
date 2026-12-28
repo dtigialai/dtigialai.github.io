@@ -1,5 +1,5 @@
 'use strict'
-DTI25.include(packs)
+packs.push(...DTIData.series({national:fallback25},packs))
 const $=s=>document.getElementById(s),f=(x,d=4)=>x.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d}),delta=x=>(x>0?'+':'')+f(x),diff=x=>'<b class="'+(x<0?'down':'up')+'">'+delta(x)+'</b>'
 const gl='Gia Lai',bd='Bình Định',names=[gl,bd],metrics=packs[0].metrics,years=packs.slice(0,3),at=(i,n=gl)=>packs[i].data.find(r=>r.name===n),score=(i,n,j)=>at(i,n).scores[j],label=p=>p.year+' · '+p.data.length+' tỉnh, thành'
 const menu=['Tổng quan','So sánh','Xếp hạng','Dự báo','Kế hoạch','Báo cáo']
@@ -79,12 +79,12 @@ return table(['Nhóm','Điểm chốt 2025','Tối đa có dữ liệu','Cần t
 }
 function compare25(){
 const r=compute()
-return hero('Gia Lai 2025–2026','So sánh điểm chốt năm 2025 với phương án cải thiện cho năm 2026.')+tabs25()+stats([['Điểm chốt 2025',f(currentTotal()/100,2),Object.keys(base25).length+' chỉ số trên '+currentMax()+' điểm'],['Kịch bản 2026',f((currentTotal()+r.used)/100,2),'Mục tiêu Top '+scenario.target],['Phân bổ tăng',f(r.used/100,2),'Dư địa '+f(currentMax()-currentTotal()/100,2)],['DTI quy đổi',f(DTI25.anchor),'33/34 theo bảng 2025']])+
+return hero('Gia Lai 2025–2026','So sánh điểm chốt năm 2025 với phương án cải thiện cho năm 2026.')+tabs25()+stats([['Điểm chốt 2025',f(currentTotal()/100,2),Object.keys(base25).length+' chỉ số trên '+currentMax()+' điểm'],['Kịch bản 2026',f((currentTotal()+r.used)/100,2),'Mục tiêu Top '+scenario.target],['Phân bổ tăng',f(r.used/100,2),'Dư địa '+f(currentMax()-currentTotal()/100,2)],['DTI quy đổi',f(initial.base),referencePack().data.find(x=>x.name===gl).rank[0]+'/34 theo bảng 2025']])+
 '<section><div class="row"><h2>Tổng hợp theo nhóm</h2><button onclick="openStudio(0)">Điều chỉnh dự báo →</button></div><p>Tổng hợp đủ 47 chỉ số. Thứ hạng 2026 là kết quả mô phỏng.</p>'+groupTable25()+'</section>'+breakdown25()
 }
 function projection25(){
 const r=compute()
-return '<section><h2>Gia Lai sau hợp nhất</h2>'+table(['Địa phương','DTI 2024 · 34 tỉnh','Điểm chốt 2025 quy đổi','Nền mô phỏng','Kịch bản 2026'],[[gl,f(at(3).scores[0]),f(DTI25.anchor),f(scenario.base),f(r.projected/10000)]])+'</section>'
+return '<section><h2>Gia Lai sau hợp nhất</h2>'+table(['Địa phương','DTI 2024 · 34 tỉnh','Điểm chốt 2025 quy đổi','Nền mô phỏng','Kịch bản 2026'],[[gl,f(at(3).scores[0]),f(initial.base),f(scenario.base),f(r.projected/10000)]])+'</section>'
 }
 function breakdown25(){
 let r=compute()
@@ -152,7 +152,7 @@ function radarBody(){
 
 function overview(){
 let ref=referencePack(),a=ref.data.find(x=>x.name===gl),b=at(2),c=at(2,bd),avg=ref.data.reduce((s,x)=>s+x.scores[0],0)/34
-return (location.origin==='https://mr52114.github.io'?'<section><h2>Địa chỉ mới của DTI Gia Lai</h2><p>Nếu đã lưu kế hoạch riêng, hãy xuất bản lưu trên trang này rồi nhập ở mục Quản trị và báo cáo tại địa chỉ mới.</p><div class="row"><button onclick="archiveBrowser()">Xuất bản lưu trình duyệt</button><a href="https://dtigialai.github.io/" target="_blank" rel="noopener noreferrer">Mở dtigialai.github.io</a></div></section>':'')+hero('Chỉ số chuyển đổi số Gia Lai','Tra cứu DTI 2022–2025, điểm chốt Gia Lai 2025 và kịch bản năm 2026.')+DTI25.panel(ref)+stats([['Gia Lai · 2025',f(DTI25.anchor),'700,82 / 1.000 điểm'],['Trung bình cấp tỉnh',f(.7681),'Năm 2025'],['Hà Nội · 2025',f(.8879),'Điểm DTI tổng thể'],['Dư địa lý thuyết',f(299.18,2),'47 chỉ số · thang 1.000']])+introStudio()+radarBlock()+summary25()+
+return (location.origin==='https://mr52114.github.io'?'<section><h2>Địa chỉ mới của DTI Gia Lai</h2><p>Nếu đã lưu kế hoạch riêng, hãy xuất bản lưu trên trang này rồi nhập ở mục Quản trị và báo cáo tại địa chỉ mới.</p><div class="row"><button onclick="archiveBrowser()">Xuất bản lưu trình duyệt</button><a href="https://dtigialai.github.io/" target="_blank" rel="noopener noreferrer">Mở dtigialai.github.io</a></div></section>':'')+hero('Chỉ số chuyển đổi số Gia Lai','Tra cứu DTI 2022–2025, điểm chốt Gia Lai 2025 và kịch bản năm 2026.')+DTI25.panel(ref)+stats([['Gia Lai · 2025',f(a.scores[0]),'Hạng theo bảng '+a.rank[0]+'/34'],['Trung bình cấp tỉnh',f(avg),'Năm 2025'],['Hà Nội · 2025',f(ref.data.find(x=>x.name==='TP. Hà Nội').scores[0]),'Điểm DTI tổng thể'],['Dư địa lý thuyết',f(299.18,2),'47 chỉ số · thang 1.000']])+introStudio()+radarBlock()+summary25()+
 '<div class="dual"><section><h2>Diễn biến DTI tổng thể</h2><small>Cùng phạm vi 63 tỉnh, thành trước hợp nhất</small>'+chart(0)+'<button onclick="show25=false;go(1)">So sánh từng chỉ số →</button></section><section><div class="row"><h2>Gia Lai theo 8 nhóm</h2><small>Điểm chốt 2025</small></div>'+groups.map(g=>{const v=items.filter(i=>i.group===g.id),n=v.reduce((a,i)=>a+DTI25.final[i.id],0),m=v.reduce((a,i)=>a+i.max,0);return '<div class="row"><span>'+g.name+'</span><b>'+f(n,2)+' / '+m+'</b></div>'+bar(n/m,'#2064c5')}).join('')+'</section></div><section><h2>Phạm vi dữ liệu</h2>Hai bảng năm 2024 phản ánh địa giới khác nhau. Bảng 34 tỉnh sử dụng kết quả quy đổi sau hợp nhất. Không coi chênh lệch giữa hai bảng là mức tăng trưởng theo thời gian.<div class="quick"><button onclick="go(2)">Xếp hạng toàn quốc</button><button class="go" onclick="openStudio(0)">Thử mục tiêu 2026 →</button></div></section>'
 }
 function compare(){
@@ -252,7 +252,7 @@ function goalPane(r){
  const fields=[['target','Hạng mục tiêu (1–34)',1,34,1],['base','DTI nền Gia Lai',0,1,.0001],['shift','Cộng thêm cuối kỳ (DTI)',-.1,.1,.0001],['rate','Tỷ lệ ghi nhận (%)',1,100,1],['margin','Biên dự phòng DTI',0,.1,.0001]]
  return `<div class="workGrid"><section><h2>Mục tiêu và giả định</h2><div class="presets">${[5,10,15,20].map(t=>`<button aria-pressed="${scenario.target===t}" onclick="setTarget(${t})">Top ${t}</button>`).join('')}</div>
  <form class="assumptions" onsubmit="event.preventDefault();changeFields(this)">${fields.map(([k,l,min,max,step])=>`<label>${l}<input required type="number" name="${k}" min="${min}" max="${max}" step="${step}" value="${scenario[k]}"></label>`).join('')}<button class="go">Tính lại dự báo</button></form>
- <p class="muted">${scenario.base!==DTI25.anchor||!scenario.growth?'Đang dùng giả định riêng. Chọn Khôi phục giả định gốc để dùng điểm chốt và tăng trưởng mặc định. ':''}Chọn Top để tính nhanh. Khi nhập số, bấm Tính lại dự báo để áp dụng.</p><button onclick="resetModel()">Khôi phục giả định gốc</button></section>
+ <p class="muted">${scenario.base!==initial.base||!scenario.growth?'Đang dùng giả định riêng. Chọn Khôi phục giả định gốc để dùng điểm chốt và tăng trưởng mặc định. ':''}Chọn Top để tính nhanh. Khi nhập số, bấm Tính lại dự báo để áp dụng.</p><button onclick="resetModel()">Khôi phục giả định gốc</button></section>
  <section><div class="row"><h2>Khoảng cách đến Top ${scenario.target}</h2><button onclick="openStudio(2)">Thử kịch bản khác</button></div>
  <p>${r.rival?'Cần vượt <b>'+r.rival.name+'</b> ở mức '+f(r.rival.score/10000)+' DTI theo giả định.':'Hạng 34 không yêu cầu vượt đối thủ.'} Hạng nền mô phỏng <b>${r.baseRank}/34</b>.</p>
  ${[['Mức cần tăng',r.need,'#215fc0'],['Dư địa có thể huy động',r.usable,'#008171'],['Đã phân bổ',r.used,'#5474a2']].map(([t,v,c])=>`<div class="row"><span>${t}</span><b>${pts(v)} đ</b></div>`+bar(v/Math.max(1,r.need,r.usable),c)).join('')}
@@ -463,6 +463,11 @@ function restoreWorking(){
  const v=JSON.parse(raw)
  if(!validatePlan(v)||!Number.isFinite(v.updated))throw Error()
  applyPlan(v);revision=raw;saveTime=timeVN(v.updated)
+ if(DTI25.legacy(scenario,'base')){
+  lastData=JSON.stringify(snapshot())
+  scenario=structuredClone(initial)
+  persist()
+ }
  }
  }catch{saveError='Không đọc được bộ nhớ trình duyệt. Hãy sao lưu trước khi đóng trang.'}
  lastData=JSON.stringify(snapshot())
@@ -873,6 +878,8 @@ async function readRows(file,type){
  const letters=(cell.getAttribute('r')||'').match(/^[A-Z]+/)?.[0]||''
  const i=[...letters].reduce((s,c)=>s*26+c.charCodeAt(0)-64,0)-1
  if(i<0||i>80)continue
+ if(cell.querySelector('f')&&type==='hub'&&letters==='A'&&/^DTI 20[0-9]{2}$/i.test(sheet.getAttribute('name').trim()))continue
+ if(cell.querySelector('f')&&type==='hub'&&Number(r.getAttribute('r'))===2&&/^DTI 20[0-9]{2}$/i.test(sheet.getAttribute('name').trim()))continue
  if(cell.querySelector('f'))throw Error('Tệp có công thức. Hãy dán giá trị trước khi nhập.')
  const t=cell.getAttribute('t'),v=cell.querySelector('v')?.textContent||''
  row[i]=t==='s'?strings[+v]:t==='inlineStr'?cell.querySelector('is')?.textContent:v
@@ -1208,7 +1215,8 @@ async function refresh(){
  try{
  const source=await api('dashboard')
  const next=M.check({...seed,...source},seed,true)
- const fresh=DTI25.include(M.series(next,packs))
+ const fresh=M.series(next,packs)
+ if(!fresh.some(p=>p.year===2025&&p.scope===34))throw Error('Thiếu bảng 2025')
  if(fresh.slice(0,4).some((v,i)=>v.year!==seed.national[[0,63,126,189][i]][0]||v.scope!==[63,63,63,34][i]))throw Error('Phạm vi không được hỗ trợ')
  fresh.forEach((p,i)=>{if(packs[i])Object.assign(packs[i],{three:false},p);else packs.push(p)})
  packs.length=fresh.length
@@ -1217,8 +1225,11 @@ async function refresh(){
  for(const [id,gain] of Object.entries(fixed))if(gain>gap25(items.find(x=>x.id===id))){saveError='Mức ghim cũ vượt dư địa mới. Hãy rà soát trước khi lưu.';break}
  const ref=referencePack(),prior=initial.base
  initial.base=ref.year===2025?ref.data.find(x=>x.name===gl).scores[0]:DTI25.anchor;initial.growth=DTI25.growth(ref)
- if(!revision&&scenario.base===prior&&scenario.growth?.method==='flat')scenario={...scenario,base:initial.base,growth:initial.growth}
- if(!shareMode()&&!$('detail').open&&[0,1,2].includes(page)&&!document.activeElement.matches('input,select,textarea'))draw()
+ if(scenario.base===prior&&scenario.growth?.method==='flat'&&scenario.growth.gl===false&&scenario.growth.rows.every(r=>r[0]==='Gia Lai'?r.at(-1)===0:r.at(-1)===DTI25.trend)){
+  scenario={...scenario,base:initial.base,growth:initial.growth}
+  if(scenario.base!==prior)persist()
+ }
+ if(!shareMode()&&!$('detail').open&&[0,1,2,3,4].includes(page)&&!document.activeElement.matches('input,select,textarea'))draw()
  }catch(e){if(!local||location.hash==='#du-lieu')$('view').insertAdjacentHTML('afterbegin','<p role="status">Đang dùng dữ liệu dự phòng. Chưa tải được bản công bố mới nhất.</p>')}
 }
 async function open(){
@@ -1238,7 +1249,7 @@ function paint(){
  <section><div class="row"><input type="search" placeholder="Tìm trong bảng…" value="${safe(q)}" oninput="Hub.filter(this.value)">${button('＋ Thêm dòng','edit(-1)')}${t==='frame'?button('Nhân bản khung','copy()'):''}
  ${button('Nhập Excel / CSV',`pick('sheet')`)}${button('Xuất Excel','excel()')}${button('Kiểm tra','verify()')}</div><small>${t==='national'?'Điểm từ 0 đến 1. Nhập đủ điểm và hạng theo nguồn công bố. Dùng tệp Excel xuất ra làm mẫu. Từ 2025 áp dụng 34 địa phương.':t==='frame'?'Bảo vệ khung gốc. Công thức thử gồm Điểm trực tiếp, Tỷ lệ %, Đạt / chưa đạt (1 hoặc 0).':t==='self'?'Điểm là giá trị đầu vào theo công thức của khung. Chỉ điền số lượng minh chứng.':'Dữ liệu danh mục chỉ dành cho quản trị viên.'}</small><div id="hubRows"></div></section>
  <div class="row">${button('Xuất JSON','json()')}${button('Gói chuyển đổi ZIP','zip()')}${button('Nhập JSON',`pick('json')`)}${button('Đọc lại','open()')}<input hidden id="hubFile" type="file" onchange="Hub.load(this.files[0])"></div>
- <small>Từ năm 2025, cột hạng có thể để trống hoặc bỏ khỏi Excel / CSV. Điểm tự chấm được lưu riêng và không thay thế điểm chốt.</small>
+ <small>Từ 2025, nhập bảng 8 nhóm hoặc bảng DTI và 3 trụ cột. Có thể dùng nguyên trang DTI 2025, bỏ cột hạng. Hạng bảng 3 trụ cột tính theo điểm. Điểm tự chấm được lưu riêng và không thay thế điểm chốt.</small>
  <div class="row hubbar"><b>${dirty?'Có thay đổi chưa lưu':'Đã tải v'+state.rev}</b>${button('Lưu nháp',`save('save')`)}${button('Duyệt và công bố',`save('publish')`,'go')}</div>`
  filter(q)
 }
@@ -1253,19 +1264,19 @@ function filter(v){
  }
  extra=[...totals].map(([n,z])=>safe(n)+' · '+f(z[0],2)+' / '+f(z[1],2)).join('　')
  }
- $('hubRows').innerHTML='<p>'+view.length+' dòng　'+extra+'</p>'+table(['Thao tác',...M.fields[t]],view.map(({x,i})=>[t==='frame'&&x[0]==='DTI-2025'?'Khung gốc':button('Sửa',`edit(${i})`)+button('Xóa',`remove(${i})`),...x.map(v=>safe(v??'—'))]))
+ $('hubRows').innerHTML='<p>'+view.length+' dòng　'+extra+'</p>'+table(['Thao tác',...M.fields[t]],view.map(({x,i})=>[t==='frame'&&x[0]==='DTI-2025'?'Khung gốc':button('Sửa',`edit(${i})`)+button('Xóa',`remove(${i})`),...x.map((v,j)=>t==='national'&&x[4]===null&&[12,18,19,20].includes(j)?1+d.national.filter(y=>y[0]===x[0]&&y[1]===x[1]&&y[j-9]>x[j-9]).length:safe(v??'—'))]))
 }
 function change(v){
  M.check(v,seed);d=v;dirty=true;paint()
 }
 function edit(i){
  const x=d[t][i]||[]
- $('detail').innerHTML=`<h2>${titles[t]} · ${i<0?'Thêm mới':'Chỉnh sửa'}</h2><form id="hubForm"><div class="hubgrid">${M.fields[t].map((n,j)=>`<label>${safe(n)}<input ${t==='national'&&j>=12?'':'required'} maxlength="1000" name="c${j}" value="${safe(x[j]??'')}" ${t==='periods'&&j===3?'type="date"':''}></label>`).join('')}</div><div class="row"><button class="go">Áp dụng vào bản nháp</button>${button('Hủy','paint()')}</div></form>`
+ $('detail').innerHTML=`<h2>${titles[t]} · ${i<0?'Thêm mới':'Chỉnh sửa'}</h2><form id="hubForm"><div class="hubgrid">${M.fields[t].map((n,j)=>`<label>${safe(n)}<input ${t==='national'&&(j>=12||j>=4&&j<=8)?'':'required'} maxlength="1000" name="c${j}" value="${safe(x[j]??'')}" ${t==='periods'&&j===3?'type="date"':''}></label>`).join('')}</div><div class="row"><button class="go">Áp dụng vào bản nháp</button>${button('Hủy','paint()')}</div></form>`
  $('hubForm').onsubmit=e=>{e.preventDefault();try{const v=structuredClone(d);v[t][i<0?v[t].length:i]=cast([...new FormData(e.target).values()]);change(v)}catch(e){report(e)}}
 }
 function cast(a){return M.fields[t].map((_,j)=>{
  const v=String(a[j]??'').trim()
- if(!v&&t==='national'&&j>=12&&Number(a[0])>=2025)return null
+ if(!v&&t==='national'&&(j>=12||j>=4&&j<=8)&&Number(a[0])>=2025)return null
  if(!v)throw Error('Thiếu '+M.fields[t][j])
  return (t==='national'?j!==2:t==='frame'?[3,4].includes(j):t==='self'?[0,3,4].includes(j):t==='periods'&&j===0)?Number(v.replace(',','.')):v
 })}
@@ -1296,12 +1307,14 @@ async function load(file){
  let v=structuredClone(d)
  if(mode==='json')v=JSON.parse(await file.text())
  else{
- const [headers,...rows]=await readRows(file,'hub')
+ const input=await readRows(file,'hub')
+ const short=t==='national'?M.shortTable(input,seed,cleanHead):null
+ const [headers,...rows]=short?[M.fields.national,...short]:input
  if(!rows.length||rows.length>5000)throw Error('Cần từ 1 đến 5.000 dòng.')
  const names=Array.from(headers,cleanHead),cols=M.fields[t].map(s=>names.indexOf(cleanHead(s)))
  if(cols.some((j,k)=>j<0&&(t!=='national'||k<12))||new Set(names).size!==names.length)throw Error('Sai hoặc trùng cột. Xuất Excel để lấy mẫu.')
  const map=new Map(v[t].map(x=>[M.key(t,x),x])),seen=new Set()
- rows.forEach((x,i)=>{const a=cast(cols.map(j=>x[j])),id=M.key(t,a);if(seen.has(id))throw Error('Trùng khóa tại dòng '+(i+2));seen.add(id);map.set(id,a)})
+ rows.forEach((x,i)=>{const a=cast(cols.map(j=>x[j])),id=M.key(t,a);if(short&&map.get(id)?.[4]!=null)throw Error('Đã có bảng 8 nhóm. Không ghi đè bằng bảng rút gọn.');if(seen.has(id))throw Error('Trùng khóa tại dòng '+(i+2));seen.add(id);map.set(id,a)})
  v[t]=[...map.values()]
  }
  M.check(v,seed)
@@ -1321,7 +1334,7 @@ async function zip(){
 async function save(op){
  try{
  M.check(d,seed,op==='publish')
- const note=prompt(delta(state.body,d)+'\n'+(op==='publish'?'Công bố '+(local?'trong hệ thống nội bộ':'trên Internet')+' các điểm, hạng và số lượng minh chứng. ':'Lưu riêng bản nháp. ')+'Nhập lý do:')
+ const note=prompt(delta(state.body,d)+'\n'+(op==='publish'?'Công bố '+(local?'trong hệ thống nội bộ':'trên Internet')+' bảng điểm toàn quốc. ':'Lưu riêng bản nháp. ')+'Nhập lý do:')
  if(!note?.trim())return
  const next=await api(op,{rev:state.rev,body:d,note})
  state=next;dirty=false;publishedRev=next.history.find(x=>x.published)?.rev;paint()
@@ -1342,7 +1355,7 @@ async function restore(rev){
  }catch(e){report(e)}
 }
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}})
-return {open,refresh,paint,filter,edit,remove,copy,load,pick,zip,save,restore,history:historyView,tab(k){t=k;q='';paint()},close(){if(!dirty||confirm('Bỏ bản chưa lưu?')){dirty=false;$('detail').close()}},verify(){try{M.check(d,seed,true);alert('Đủ dữ liệu theo cấu trúc. Hãy đối chiếu điểm và thứ hạng với nguồn công bố.')}catch(e){report(e)}},excel(){writeSheets([['Dữ liệu',[M.fields[t],...view.map(x=>x.x)]]],t+'.xlsx')},json(){download(new Blob([JSON.stringify(d,null,2)]),'.json')}}
+return {open,refresh,paint,filter,edit,remove,copy,load,pick,zip,save,restore,history:historyView,tab(k){t=k;q='';paint()},close(){if(!dirty||confirm('Bỏ bản chưa lưu?')){dirty=false;$('detail').close()}},verify(){try{M.check(d,seed,true);alert('Đủ dữ liệu theo cấu trúc. Hãy đối chiếu điểm và thứ hạng với nguồn công bố.')}catch(e){report(e)}},excel(){writeSheets([['Dữ liệu',[M.fields[t],...view.map(x=>x.x.map(v=>v??""))]]],t+'.xlsx')},json(){download(new Blob([JSON.stringify(d,null,2)]),'.json')}}
 })()
 async function evidenceVault(code){
  const user=identity

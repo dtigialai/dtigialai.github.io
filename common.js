@@ -189,20 +189,14 @@ window.DTIRace=(()=>{
 
 const DTI25=(()=>{
  const final={"1.1": 10, "1.2": 10, "1.3": 10, "1.4": 10, "1.5": 10, "2.1": 10, "2.2": 10, "2.3": 10, "2.4": 10, "3.1": 30, "3.2": 30, "3.3": 30, "3.4": 0, "3.5": 30, "3.6": 30, "3.7": 20, "4.1": 10, "4.2": 30, "4.3": 0, "4.4": 20, "4.5": 0, "4.6": 8, "5.1": 20, "5.2": 2.63, "5.3": 10, "5.4": 10, "5.5": 10, "5.6": 10, "5.7": 10, "5.8": 10, "6.1": 0, "6.2": 20, "6.3": 16.25, "6.4": 0, "6.5": 20, "6.6": 13.48, "6.7": 10, "6.8": 9.7, "6.9": 29.4, "7.1": 18.43, "7.2": 12.6, "7.3": 20, "7.4": 20, "7.5": 8.76, "8.1": 44.41, "8.2": 19.17, "8.3": 27.99}
- const national=[["TP. Hà Nội", 0.8879, 0.8881, 0.9101, 0.9404], ["TP. Hồ Chí Minh", 0.8739, 0.901, 0.9064, 0.9435], ["TP. Hải Phòng", 0.8527, 0.8678, 0.9011, 0.8728], ["Thái Nguyên", 0.8462, 0.8503, 0.8878, 0.9137], ["TP. Huế", 0.8357, 0.9182, 0.8962, 0.8983], ["Đồng Nai", 0.8349, 0.9059, 0.8857, 0.929], ["Bắc Ninh", 0.8342, 0.8429, 0.9068, 0.8838], ["TP. Đà Nẵng", 0.8279, 0.8725, 0.847, 0.8409], ["Thanh Hóa", 0.8111, 0.8604, 0.8249, 0.8941], ["TP. Cần Thơ", 0.7861, 0.8646, 0.8667, 0.8876], ["Lạng Sơn", 0.776, 0.8911, 0.845, 0.8611], ["An Giang", 0.7725, 0.8479, 0.8099, 0.8468], ["Hưng Yên", 0.7707, 0.8425, 0.836, 0.8398], ["Quảng Ninh", 0.7665, 0.8029, 0.7818, 0.8108], ["Tây Ninh", 0.7661, 0.8527, 0.8164, 0.8358], ["Hà Tĩnh", 0.7659, 0.8352, 0.8185, 0.8357], ["Vĩnh Long", 0.762, 0.8219, 0.8069, 0.8166], ["Đồng Tháp", 0.7611, 0.8127, 0.8064, 0.8132], ["Ninh Bình", 0.761, 0.7835, 0.7546, 0.7739], ["Phú Thọ", 0.7543, 0.7607, 0.8233, 0.7926], ["Lai Châu", 0.7514, 0.8468, 0.8062, 0.8486], ["Quảng Ngãi", 0.7436, 0.82, 0.7361, 0.7845], ["Điện Biên", 0.7429, 0.8123, 0.7701, 0.8199], ["Nghệ An", 0.7376, 0.7905, 0.7753, 0.789], ["Quảng Trị", 0.7321, 0.7708, 0.8139, 0.8585], ["Khánh Hòa", 0.7301, 0.7965, 0.7649, 0.7882], ["Lâm Đồng", 0.728, 0.784, 0.7424, 0.7677], ["Đắk Lắk", 0.7275, 0.7693, 0.7407, 0.778], ["Lào Cai", 0.723, 0.7926, 0.7504, 0.791], ["Cà Mau", 0.718, 0.8108, 0.7274, 0.795], ["Sơn La", 0.7105, 0.8028, 0.7798, 0.806], ["Tuyên Quang", 0.7094, 0.8121, 0.7552, 0.8045], ["Gia Lai", 0.7008, 0.7564, 0.7545, 0.7726], ["Cao Bằng", 0.6149, 0.6574, 0.6281, 0.6546]]
- function include(list){
-  if(!list.some(p=>p.year===2025&&p.data.length===34)){
-   const data=national.map(([name,...scores],i)=>({name,scores,row:i+5,rankRow:i+5,rank:scores.map((v,j)=>1+national.filter(r=>r[j+1]>v).length)}))
-   list.splice(4,0,{year:2025,scope:34,label:'2025 · 34 tỉnh, thành',file:'Bảng DTI 2025 · 34 địa phương',metrics:['DTI tổng thể','Chính quyền số','Kinh tế số','Xã hội số'],data,three:true})
-  }
-  return list
+ function legacy(x,key){
+  return x?.[key]===.6129&&x.target===20&&x.rate===100&&x.margin===0&&x.shift===0&&x.growth==null
  }
  const total=Object.values(final).reduce((a,v)=>a+Math.round(v*100),0)
  const anchor=Math.round(total/10)/10000
  const trend=Math.round((.7681/.7005-1)*10000)/100
- const known={'TP. Hà Nội':.8879,'TP. Hồ Chí Minh':.8739,'TP. Hải Phòng':.8527,'Gia Lai':anchor}
  function growth(p){
-  return {mode:'pct',method:'flat',gl:false,year:p.year,rows:p.data.map(x=>[x.name,...(p.year===2024?[known[x.name]?100*(known[x.name]/x.scores[0]-1):trend]:[]),x.name==='Gia Lai'?0:trend])}
+  return {mode:'pct',method:'flat',gl:false,year:p.year,rows:p.data.map(x=>[x.name,...(p.year===2024?[trend]:[]),x.name==='Gia Lai'?0:trend])}
  }
  function panel(p){
   const x=p.data.find(x=>x.name==='Gia Lai')
@@ -210,9 +204,9 @@ const DTI25=(()=>{
   const n=v=>v.toFixed(4).replace('.',',')
   const avg=p.data.reduce((a,b)=>a+b.scores[0],0)/p.data.length
   return `<section class="card"><h2>DTI 2025 · Gia Lai ${x.rank[0]}/34 theo bảng đối chiếu</h2>
-  <p>Điểm chốt <b>700,82 / 1.000</b> · DTI <b>${n(x.scores[0])}</b> · Trung bình cấp tỉnh <b>${n(avg)}</b>. ${ahead?'Gia Lai cách '+ahead.name+' '+n(ahead.scores[0]-x.scores[0])+' điểm DTI.':''}</p>
+  <p>Điểm chốt 47 mã <b>700,82 / 1.000</b> · DTI <b>${n(x.scores[0])}</b> · Trung bình cấp tỉnh <b>${n(avg)}</b>. ${ahead?'Gia Lai cách '+ahead.name+' '+n(ahead.scores[0]-x.scores[0])+' điểm DTI.':''}</p>
   <p>${p.metrics.map((m,j)=>j&&j>=p.metrics.length-3?m+' <b>'+n(x.scores[j])+'</b> ('+x.rank[j]+'/34)':'').filter(Boolean).join(' · ')}</p>
-  <small>Hạng tổng thể theo bảng cung cấp. Vị trí từng trụ cột tính theo điểm giảm dần, đồng điểm cùng vị trí. Dự báo 2026 dùng điểm 2025 của đủ 34 địa phương, mức tăng mặc định của 33 đối thủ là ${trend.toFixed(2).replace('.',',')}%. Thứ hạng mô phỏng phụ thuộc vào giả định.</small></section>`
+  <small>Bảng 3 trụ cột tính vị trí theo điểm giảm dần, đồng điểm cùng vị trí. Dự báo 2026 dùng điểm 2025 của đủ 34 địa phương, mức tăng mặc định của 33 đối thủ là ${trend.toFixed(2).replace('.',',')}%. Thứ hạng mô phỏng phụ thuộc vào giả định.</small></section>`
  }
- return {final,anchor,growth,panel,trend,include}
+ return {final,anchor,growth,panel,trend,legacy}
 })()
