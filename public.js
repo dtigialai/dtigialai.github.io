@@ -112,7 +112,7 @@ function changeRadarYear(id){
 }
 function radarBlock(){
  return `<section id="radar"><div class="row"><div><h2>So sánh chỉ số DTI của Gia Lai</h2><small>Bảng 2025 có 3 trụ cột. Chọn 2022–2024 để so sánh 8 nhóm.</small></div>
- <div class="radarFilters">${sel('Năm và phạm vi biểu đồ',packs.map(label),radarIndex,"changeRadarYear(+this.value)")}
+ <div class="radarFilters">
  <label>Tỉnh, thành phố so sánh<select id="radarPeer" onchange="radarPeer=this.value;$('radarNote').textContent='';$('radarBody').innerHTML=radarBody()">${peerOptions()}</select></label></div></div>
  <div role="status" id="radarNote"></div>
  <div id="radarBody" aria-live="polite">${radarBody()}</div></section>`
@@ -156,15 +156,11 @@ function dtiHome(){
  const fields=[0,p.metrics.length-3,p.metrics.length-2,p.metrics.length-1]
  const cards=fields.map((j,k)=>{
   const v=a.scores[j],avg=p.data.reduce((s,x)=>s+x.scores[j],0)/p.data.length
-  return [['DTI tổng thể','Chính quyền số','Kinh tế số','Xã hội số'][k],f(v),'Hạng '+a.rank[j]+'/'+p.data.length+' · TB '+f(avg),100*v,['#3657e8','#f39825','#834fea','#10a490'][k],'index=dashPack;metric='+j+';go(2)']
+  return [['DTI tổng thể','Chính quyền số','Kinh tế số','Xã hội số'][k],f(v),'Hạng '+a.rank[j]+'/'+p.data.length+' · TB '+f(avg),100*v,['#3657e8','#f39825','#834fea','#10a490'][k]]
  })
  const {head,btn,tasks,cards:render}=Desk
- const header=head('Dashboard toàn tỉnh','Chỉ số DTI '+p.year,'Số liệu đã chốt',sel('',packs.map(label),dashPack,'dashPack=radarIndex=+this.value;radarPeer=String();draw()').replace('<label>','').replace('</label>','').replace('<select','<select aria-label="Kỳ báo cáo"'),btn('Xuất Excel','exportDash()','save')+btn('Mô phỏng 2026','openStudio(0)','trend','dxPrimary')+btn('Lập kế hoạch','launchPlan()','layers'))
- return header+tasks('MỤC TIÊU 2026',[
- ['Top '+scenario.target,'thứ hạng mục tiêu','openStudio(0)','goal'],
- [pts(r.need),'điểm cần tăng','openStudio(1)','trend'],
- [r.list.filter(i=>i.gain>0).length,'chỉ số cần cải thiện','launchPlan()','list']
- ])+`<div class="dxTabs">${btn('Tổng quan','scrollTo(0,0)','star')}${btn('So sánh tỉnh',"document.getElementById('radar').scrollIntoView()",'globe')}${btn('Điểm chốt 2025','show25=true;go(1)','layers')}${btn('Xếp hạng','index=dashPack;metric=0;go(2)','chart')}${btn('Tiến độ','localBoard()','list')}</div>`+render(cards,'Tổng quan nhanh · '+p.year)+radarBlock()+DTI25.panel(referencePack())+introStudio()+summary25()
+ const header=head('Dashboard toàn tỉnh','Chỉ số DTI '+p.year,'Số liệu đã chốt',sel('',packs.map(label),dashPack,'dashPack=radarIndex=+this.value;radarPeer=String();draw()').replace('<label>','').replace('</label>','').replace('<select','<select aria-label="Kỳ báo cáo"'),btn('Xuất Excel','exportDash()','save'))
+ return header+render(cards,'Gia Lai · '+label(p))+`<section class="dxPaper dxScenario"><div><strong>Kịch bản 2026 · Top ${scenario.target}</strong><br><small>Nền ${f(scenario.base)} · Đối thủ ${DTIRace.desc(scenario.growth,scenario.shift)}</small></div><b>Cần tăng ${pts(r.need)} điểm</b>${btn('Điều chỉnh dự báo','openStudio(0)','trend','dxPrimary')}</section>`+radarBlock()+`<details class="dxPaper"><summary>Chi tiết điểm chốt Gia Lai năm 2025</summary>${summary25()}</details>`
 }
 function exportDash(){
  const p=packs[dashPack]
@@ -174,19 +170,18 @@ function sidePublic(){
  const l=location.pathname.startsWith('/workspace/')
  const groups=[
  [['Dashboard toàn tỉnh',()=>go(0),'chart',page===0&&!shareMode()],['Xếp hạng toàn quốc',()=>go(2),'globe',page===2&&!shareMode()],['So sánh các tỉnh',()=>{go(0);$('radar').scrollIntoView()},'layers']],
- [['Điểm chốt 2025',()=>{show25=true;go(1)},'list',menuIndex()===1],['Kê khai, thẩm định',()=>l||identity?Assessment.call():openCloud(),'layers']],
+ [['Điểm chốt 2025',()=>{show25=true;go(1)},'list',page===1&&show25],...(l||identity?[['Kê khai, thẩm định',()=>Assessment.call(),'layers']]:[])],
  [['Dự báo thứ hạng',()=>openStudio(0),'trend',page===3&&studioTab===0],['Kiểm soát điểm',()=>openStudio(1),'goal',page===3&&studioTab===1],['So sánh kịch bản',()=>openStudio(2),'layers',page===3&&studioTab===2],['Biến động các năm',()=>{show25=false;go(1)},'chart',page===1&&!show25]],
  [['Kế hoạch cải thiện',launchPlan,'list',page===4&&!tracking&&!shareMode()],['Tiến độ thực hiện',localBoard,'chart',page===4&&tracking&&!shareMode()]],
- [['Báo cáo trên máy',()=>go(5),'save',page===5&&!shareMode()],['Trung tâm dữ liệu',()=>l||identity?Hub.open():openCloud(),'layers'],['Đồng bộ cơ quan',openCloud,'user',shareMode()],...(l?[['Hồ sơ nội bộ',()=>location.href='/','exit']]:[])]
+ [['Báo cáo trên máy',()=>go(5),'save',page===5&&!shareMode()],...(l||identity?[['Trung tâm dữ liệu',()=>Hub.open(),'layers']]:[]),...(l?[]:[['Đồng bộ cơ quan',openCloud,'user',shareMode()]])]
  ]
- Desk.mount(document.querySelector('nav'),groups,identity|| (l?'Nội bộ':'Khách'),identity?'Đã đăng nhập':'Tra cứu DTI',['openCloud()',identity?'signOutCloud()':''],groups.flat().find(x=>x[3])?.[0]||groupsV2[menuIndex()])
+ Desk.mount(document.querySelector('nav'),groups,l?'Hồ sơ nội bộ':identity||'Đăng nhập',l?'Quay lại':identity?'Đã đăng nhập':'Tra cứu DTI',[l?"location.href='/'":'openCloud()',identity?'signOutCloud()':''],groups.flat().find(x=>x[3])?.[0]||groupsV2[menuIndex()])
 }
 
 
 function overview(){
 let ref=referencePack(),a=ref.data.find(x=>x.name===gl),b=at(2),c=at(2,bd),avg=ref.data.reduce((s,x)=>s+x.scores[0],0)/34
-return (location.origin==='https://mr52114.github.io'?'<section><h2>Địa chỉ mới của DTI Gia Lai</h2><p>Nếu đã lưu kế hoạch riêng, hãy xuất bản lưu trên trang này rồi nhập ở mục Quản trị và báo cáo tại địa chỉ mới.</p><div class="row"><button onclick="archiveBrowser()">Xuất bản lưu trình duyệt</button><a href="https://dtigialai.github.io/" target="_blank" rel="noopener noreferrer">Mở dtigialai.github.io</a></div></section>':'')+dtiHome()+
-'<div class="dual"><section><h2>Diễn biến DTI tổng thể</h2><small>Cùng phạm vi 63 tỉnh, thành trước hợp nhất</small>'+chart(0)+'<button onclick="show25=false;go(1)">So sánh từng chỉ số →</button></section><section><div class="row"><h2>Gia Lai theo 8 nhóm</h2><small>Điểm chốt 2025</small></div>'+groups.map(g=>{const v=items.filter(i=>i.group===g.id),n=v.reduce((a,i)=>a+DTI25.final[i.id],0),m=v.reduce((a,i)=>a+i.max,0);return '<div class="row"><span>'+g.name+'</span><b>'+f(n,2)+' / '+m+'</b></div>'+bar(n/m,'#2064c5')}).join('')+'</section></div><section><h2>Phạm vi dữ liệu</h2>Hai bảng năm 2024 phản ánh địa giới khác nhau. Bảng 34 tỉnh sử dụng kết quả quy đổi sau hợp nhất. Không coi chênh lệch giữa hai bảng là mức tăng trưởng theo thời gian.<div class="quick"><button onclick="go(2)">Xếp hạng toàn quốc</button><button class="go" onclick="openStudio(0)">Thử mục tiêu 2026 →</button></div></section>'
+return (location.origin==='https://mr52114.github.io'?'<section><h2>Địa chỉ mới của DTI Gia Lai</h2><p>Nếu đã lưu kế hoạch riêng, hãy xuất bản lưu trên trang này rồi nhập ở mục Quản trị và báo cáo tại địa chỉ mới.</p><div class="row"><button onclick="archiveBrowser()">Xuất bản lưu trình duyệt</button><a href="https://dtigialai.github.io/" target="_blank" rel="noopener noreferrer">Mở dtigialai.github.io</a></div></section>':'')+dtiHome()
 }
 function compare(){
 if(show25)return compare25()
@@ -553,7 +548,7 @@ function switchWork(t){
  go(4)
 }
 function workTabs(){
- return '<div class="studioTabs workTabs"><button aria-pressed="'+!tracking+'" onclick="switchWork(false)">Phân công</button><button aria-pressed="'+tracking+'" onclick="switchWork(true)">Tiến độ theo cơ quan</button><button onclick="openCloud()">Đồng bộ và đăng nhập</button></div>'+storageTools()
+ return '<div class="studioTabs workTabs"><button aria-pressed="'+!tracking+'" onclick="switchWork(false)">Phân công</button><button aria-pressed="'+tracking+'" onclick="switchWork(true)">Tiến độ theo cơ quan</button></div>'+storageTools()
 }
 function todayVN(){return new Date(Date.now()+7*3600000).toISOString().slice(0,10)}
 const phaseNames=['Tất cả trạng thái','Chưa bắt đầu','Đang thực hiện','Sắp đến hạn','Quá hạn','Hoàn thành']
@@ -1007,15 +1002,13 @@ function importDialog(type){
 
 const groupsV2=["Tổng quan","Quản lý chỉ số","Phân tích và dự báo","Kế hoạch và tiến độ","Quản trị và báo cáo"]
 const roles={admin:'Quản trị viên',leader:'Lãnh đạo',coordinator:'Điều phối',reviewer:'Thẩm định',unit:'Đơn vị kê khai'}
-const menuIndex=()=>shareMode()||page===5?4:page===0?0:page===1&&show25?1:page===4?3:2
+const menuIndex=()=>shareMode()||page===5?4:(page===0||page===2)?0:page===1&&show25?1:page===4?3:2
 function navV2(){
  const links=['go(0)','show25=true;group25=0;go(1)','openStudio(0)','launchPlan()','go(5)']
  document.querySelector('nav').innerHTML=groupsV2.map((n,i)=>`<button ${menuIndex()===i?'class="active" aria-current="page"':''} onclick="${links[i]}">${n}</button>`).join('')
 }
 function toolsV2(){
- const branch=menuIndex()
- const options=[[['Tiến độ','localBoard()'],['Cảnh báo cơ quan','openCloud()']], [['Điểm từng chỉ số','show25=true;go(1)'],['Kê khai và thẩm định','openCloud()']], [['Dự báo','openStudio(0)'],['So sánh lịch sử','show25=false;go(1)'],['Xếp hạng','go(2)'],['Kiểm định dự báo','validationDialog()'],['Chiến lược cải thiện','strategyDialog()']], [['Chiến lược cải thiện','strategyDialog()'],['Đồng bộ cơ quan','openCloud()']], [['Báo cáo trên máy','go(5)'],['Đăng nhập và phân quyền','openCloud()']]][branch]
- return '<div class="vtools hideprint">'+(location.pathname.startsWith('/workspace/')?'<a href="/">← Hồ sơ nội bộ</a>':'')+options.map(([n,fn])=>`<button onclick="${fn}">${n}</button>`).join('')+'</div>'
+ return !shareMode()&&page===3?'<div class="vtools hideprint"><button onclick="validationDialog()">Kiểm định dự báo</button><button onclick="strategyDialog()">Chiến lược cải thiện</button></div>':''
 }
 function archiveBrowser(){
  try{
@@ -1060,7 +1053,7 @@ function movePanel(){
 
 function reportCenter(){
  compute()
- return (location.pathname.startsWith('/workspace/')?'<button class="go" onclick="Hub.open()">Quản trị dữ liệu nội bộ</button><button onclick="Assessment.call()">Đánh giá theo khung tùy chỉnh</button>':'<button class="go" onclick="openCloud()">Đăng nhập quản trị dữ liệu</button>')+hero('Quản trị và báo cáo','Chọn nguồn dữ liệu trước khi tổng hợp. Bản trên máy được lưu riêng trong trình duyệt.')+otherPlansUI()+movePanel()+`<section><h2>Kế hoạch trên máy · Gia Lai 2026</h2><div class="row"><button onclick="excel()">Excel</button><button onclick="wordReport(false)">Word</button><button onclick="print()">In / PDF</button><button onclick="backupPlan()">Sao lưu JSON</button><button onclick="localBoard()">Nhập dữ liệu và phục hồi</button></div></section><section><h2>Hệ thống dùng chung</h2><p>Đăng nhập để theo dõi chỉ số được giao, thẩm định, quản lý quyền và xem lịch sử theo vai trò.</p><button class="go" onclick="openCloud()">Mở kế hoạch chung</button></section>`+warningsV2(plan.map(i=>tracked(i)))+table(['Mã','Đơn vị','Hạn','Tiến độ','Kết quả'],plan.map(i=>{const x=tracked(i);return [x.id,safe(x.lead),dayVN(x.due),x.percent+'%',safe(x.result||'—')]}))
+ return hero('Quản trị và báo cáo','Chọn nguồn dữ liệu trước khi tổng hợp. Bản trên máy được lưu riêng trong trình duyệt.')+otherPlansUI()+movePanel()+`<section><h2>Kế hoạch trên máy · Gia Lai 2026</h2><div class="row"><button onclick="excel()">Excel</button><button onclick="wordReport(false)">Word</button><button onclick="print()">In / PDF</button><button onclick="backupPlan()">Sao lưu JSON</button><button onclick="localBoard()">Nhập dữ liệu và phục hồi</button></div></section>`+warningsV2(plan.map(i=>tracked(i)))+table(['Mã','Đơn vị','Hạn','Tiến độ','Kết quả'],plan.map(i=>{const x=tracked(i);return [x.id,safe(x.lead),dayVN(x.due),x.percent+'%',safe(x.result||'—')]}))
 }
 function validationDialog(){
  let lines=metrics.map((label,j)=>{

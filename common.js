@@ -256,7 +256,7 @@ const Desk=(()=>{
     if(!link.hidden){found=true;n++}
    }
    box.hidden=head.hidden=!found
-   box.classList.toggle('dxShut',!q&&read(head.textContent)==='1')
+   box.classList.toggle('dxShut',!q&&!head.classList.contains('active'));head.setAttribute('aria-expanded',String(!box.classList.contains('dxShut')))
   }
   el('dxEmpty').hidden=!!n
  }
@@ -297,7 +297,14 @@ const Desk=(()=>{
    })
    h.after(box)
    h.insertAdjacentHTML('beforeend',icon('down'))
-   h.querySelector('svg').onclick=e=>{e.stopPropagation();save(h.textContent,box.classList.toggle('dxShut')?'1':'0')}
+   h.querySelector('svg').onclick=e=>{e.stopPropagation();const show=box.classList.contains('dxShut')
+    for(const g of nav.querySelectorAll('.dxLinks')){
+     const opened=g===box&&show
+     g.classList.toggle('dxShut',!opened)
+     g.previousElementSibling.setAttribute('aria-expanded',String(opened))
+    }
+   }
+   h.insertAdjacentHTML('afterbegin',icon(['chart','layers','trend','goal','list'][j]))
    h.addEventListener('click',close)
   })
   filter(el('dxFind').value)
@@ -313,6 +320,6 @@ const Desk=(()=>{
   return `<div class="dxPaper dxHead"><div><div><h1>${title}</h1><b>${period}</b> <span class="dxBadge">${icon('tick')}${status}</span></div><div class="dxSelector">${icon('calendar')}${selector}</div></div><div class="dxTools">${btn('Trình chiếu','Desk.present()','screen')}${btn('In / PDF','window.print()','print','dxSea')}<span></span>${tools}</div></div>`
  }
  const tasks=(name,a)=>`<div class="dxPaper dxTasks"><b>${icon('warn')}${name}</b>${a.map(([v,l,c,k])=>`<button onclick="${c}">${icon(k)}<strong>${v}</strong>${l}</button>`).join('')}</div>`
- const cards=(a,title='Tổng quan nhanh')=>`<details class="dxPaper dxPanel" open><summary>${icon('star')}${title}${icon('down')}</summary><div class="dxCards">${a.map(([l,v,n,p,c,fn])=>`<button onclick="${fn}" style="--accent:${c}"><span>${l}</span><strong>${v}</strong><div><i style="width:${Math.min(100,Math.max(0,p||0))}%"></i></div><small>${n}</small></button>`).join('')}</div></details>`
+ const cards=(a,title='Tổng quan nhanh')=>`<details class="dxPaper dxPanel" open><summary>${icon('star')}${title}${icon('down')}</summary><div class="dxCards">${a.map(([l,v,n,p,c,fn])=>`${fn?`<button onclick="${fn}"`:'<div class="dxMetric"'} style="--accent:${c}"><span>${l}</span><strong>${v}</strong><div><i style="width:${Math.min(100,Math.max(0,p||0))}%"></i></div><small>${n}</small></${fn?"button":"div"}>`).join('')}</div></details>`
  return {mount,reset,close,filter,night,toggle,search,present,help,head,tasks,cards,btn,icon}
 })()
