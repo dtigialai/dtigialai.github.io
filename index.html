@@ -114,4 +114,96 @@
 .workTabs{grid-template-columns:repeat(3,1fr)}.toolsLocal{max-width:100%}
 @media(max-width:600px){.toolsLocal{display:flex;width:100%}.toolsLocal button:first-child{width:100%}.workTabs button{padding:4px;font-size:12px}}
 </style><style>nav button,#nav button{white-space:normal!important;line-height:1.35;min-height:48px;justify-content:center}nav button{flex:1;padding:8px 12px!important}.vtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 18px}.vtools a{color:#164786;font-weight:600}pre{max-width:42vw;white-space:pre-wrap;overflow-wrap:anywhere}.progressRow>div:last-child{max-width:280px;overflow-wrap:anywhere}.progressRow>div:last-child p{font-size:13px;margin:0 0 6px} @media(max-width:860px){nav,#nav{display:flex!important;overflow:auto;justify-content:flex-start!important}nav button,#nav button{min-width:124px;flex:1;font-size:13px!important}}@media print{nav,.hideprint,button,.strip,header,footer{display:none!important}.scroll{overflow:visible!important}section{break-inside:auto!important}tr{break-inside:avoid}}</style><style>dialog.hub{width:min(1400px,96vw);max-width:96vw;max-height:94vh;padding:22px;color:#15324f}dialog.hub .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}dialog.hub section{padding:14px;margin:12px 0}dialog.hub .scroll{max-height:48vh;overflow:auto}dialog.hub td{white-space:nowrap;max-width:390px;overflow:auto}dialog.hub th{position:sticky;top:0;background:#eaf2fb;z-index:1}dialog.hub .hubbar{position:sticky;bottom:-22px;background:#f0f6ff;padding:10px;justify-content:flex-end}dialog.hub .hubgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px}dialog.hub input{width:100%;max-width:100%}dialog.hub input[type=search]{max-width:260px}dialog.hub .hubbar b{margin-right:auto}dialog.hub button{font-size:14px;min-height:36px}dialog.hub small{color:#435c76}dialog.hub h2{margin:4px 0}</style>
-<style>dialog.hub select{max-width:260px}dialog.hub #alloc td:nth-child(2),dialog.hub #evalList td:nth-child(3){min-width:190px;white-space:normal}dialog.hub .editWork textarea{min-height:80px}.cloudLogin input[type=password]{padding:10px;border-radius:8px;border:1px solid #b9cbdc}</style></head><body><header><b><span>DTI</span> Gia Lai</b><small>Chỉ số chuyển đổi số cấp tỉnh　 /　 Bản nghiên cứu công khai</small></header><div class="strip"><nav aria-label="Chức năng"></nav></div><main id="view"></main><dialog id="detail"></dialog><footer>DTI Gia Lai là bản nghiên cứu độc lập. Nguồn số liệu gồm bảng điểm DTI 2022–2025 và điểm chốt Gia Lai 2025. <a href="https://dti.gov.vn/xep-hang-2024" rel="noopener">Đối chiếu trên cổng DTI</a>. Các dự báo và phân công chỉ minh họa kịch bản. Bản trên máy và kịch bản lưu trong trình duyệt. Chỉ gửi dữ liệu lên Supabase khi dùng chức năng đồng bộ. Sao lưu JSON trước khi chuyển máy hoặc xóa dữ liệu web.</footer><script src="./figures.js?v=7.3"></script><script src="./jszip.min.js"></script><script src="./csv.min.js"></script><script src="./supabase.min.js"></script><script src="./connection.js"></script><script src="./common.js?v=7.3"></script><script src="./model.js?v=7.3"></script><script src="./public.js?v=7.3"></script></body></html>
+<style>dialog.hub select{max-width:260px}dialog.hub #alloc td:nth-child(2),dialog.hub #evalList td:nth-child(3){min-width:190px;white-space:normal}dialog.hub .editWork textarea{min-height:80px}.cloudLogin input[type=password]{padding:10px;border-radius:8px;border:1px solid #b9cbdc}</style><style>body.dxApp{--side:clamp(244px,17vw,320px);--line:#dce4f4;--ink:#131d34;--muted:#5a6b87;--paper:white;--ground:#f3f6fc;--blue:#3154db;background:var(--ground);color:var(--ink);margin:0;font:15px/1.48 "Segoe UI",Arial,sans-serif;padding:0}
+body.dxApp>header,body.dxApp aside>section,body.dxApp #session>.row:first-child{display:none!important}
+body.dxApp>main,body.dxApp>footer{display:block;max-width:none;width:auto;margin:0 0 0 var(--side);padding:88px clamp(16px,1.65vw,34px) 28px;min-width:0}
+body.dxApp>footer{padding-top:0;color:var(--muted);font-size:13px}
+body.dxApp .dxSide{position:fixed;inset:0 auto 0 0;display:block;overflow:auto;width:var(--side);height:100dvh;max-height:none;padding:0 12px 28px;border:0;z-index:110;background:linear-gradient(155deg,#11204c,#142867 55%,#201c63);color:#fff;scrollbar-width:thin;scrollbar-color:#8290bc transparent}
+.dxApp .dxSide nav,.dxApp #nav{display:block!important;position:static;overflow:visible;width:auto;padding:0;margin:0;background:none;border:none;box-shadow:none}
+#dxBrand{display:grid;grid-template-columns:43px 1fr;gap:14px 12px;align-items:center;font-size:17px;font-weight:700;padding:17px 4px 9px;text-align:left}
+#dxBrand small,#dxBar small{display:block;font-size:13px;color:#cfdbfc;font-weight:500}
+.dxLogo{background:linear-gradient(140deg,#447bf9,#2f479f 53%,#19a99d);height:45px;clip-path:polygon(50% 0,95% 14%,90% 70%,75% 86%,50% 100%,23% 86%,10% 70%,5% 14%);display:flex;align-items:flex-end;justify-content:center;gap:3px;padding-bottom:11px}
+.dxLogo i{background:#fff;height:10px;border-radius:4px;width:5px}.dxLogo i:nth-child(2){height:16px}.dxLogo i:last-child{height:23px;background:#75f4e6}
+#dxBrand label,#dxBrand>small{grid-column:1/-1;display:flex;align-items:center;padding:0 11px;border-radius:11px;background:#ffffff0c;border:1px solid #ffffff2d;color:#adbfeb}
+#dxBrand input{background:none;color:white;border:0;width:100%;font:500 14px "Segoe UI",sans-serif;padding:10px;min-width:0;min-height:40px}
+#dxBrand input::placeholder{color:#b2c0de}
+.dxApp :is(.dxSide,#dxBar,.dxPaper,.dxTabs) svg{display:inline-block;flex:none;width:18px;height:18px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;vertical-align:middle}
+.dxApp .dxSide nav>button,.dxApp #nav>button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:15px 9px 6px;background:transparent;box-shadow:none;border:0;color:#9fb0db;font-size:12px;letter-spacing:.6px;font-weight:700;margin:0;text-transform:none;font-variant-caps:all-small-caps;font-size:16px;text-align:left;line-height:1.3;white-space:normal;min-height:42px}
+.dxSide nav>button svg{padding:4px;box-sizing:content-box}
+.dxLinks a{display:flex;gap:12px;align-items:center;position:relative;padding:11px 13px;border-radius:11px;text-decoration:none;color:#d1dafa;font-size:15px;font-weight:600;min-height:44px;margin:2px 0;white-space:normal;line-height:1.35;text-align:left}
+.dxLinks a:hover,.dxLinks a:focus-visible{background:#ffffff1e;color:#fff}
+.dxLinks a[aria-current]{background:linear-gradient(105deg,#2c50ad,#3d308f);box-shadow:inset 0 0 0 1px #ffffff26,0 4px 14px #0002;color:#fff}
+.dxLinks a[aria-current]:before{content:"";position:absolute;left:0;height:50%;width:3px;background:#70fff0;box-shadow:0 0 12px cyan;border-radius:5px}
+.dxApp .dxSide [hidden],.dxApp .dxShut{display:none!important}
+#dxBar{position:fixed;inset:0 0 auto var(--side);z-index:100;display:flex;align-items:center;gap:12px;padding:0 2%;height:64px;background:linear-gradient(112deg,#142763,#284ecb 48%,#5650e7 75%,#266da5);box-shadow:0 6px 18px #213a782d;color:white;line-height:1.24}
+#dxBar button,.dxPaper button,.dxTabs button{display:inline-flex;align-items:center;justify-content:center;gap:9px;font:600 15px/1.3 "Segoe UI",sans-serif;border:1px solid #cbd7f2;color:#374768;background:#fff;border-radius:11px;min-height:42px;padding:9px 14px;cursor:pointer;box-shadow:none;margin:0;white-space:normal}
+#dxBar button{background:#ffffff16;border-color:#ffffff45;color:#fff;padding:8px}
+#dxBar .dxPlain,#dxBar .dxWho{border:0;background:transparent}
+#dxBar button:hover{background:#ffffff30}
+#dxBar .dxIcon{width:42px;flex:none}.dxTitle{font-size:16px;font-weight:750;margin-right:auto}.dxTitle b{color:#83ffdc;font-size:inherit}
+#dxBar .dxQuick{width:clamp(145px,14vw,260px);justify-content:flex-start;font-weight:500;color:#eef3ff}
+.dxQuick kbd{margin-left:auto;font:600 11px "Segoe UI";padding:3px 6px;border:1px solid #ffffff80;border-radius:6px}
+.dxYear{font-size:13px;border-radius:22px;background:#ffffff1c;border:1px solid #ffffff3a;padding:8px 14px;font-weight:700}
+.dxWho{text-align:left}.dxWho i{display:grid;place-items:center;width:36px;height:36px;background:linear-gradient(140deg,#4184ee,#1cb9ad);border-radius:100%;font-style:normal;text-transform:uppercase}
+.dxWho strong,.dxWho small{max-width:165px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dxApp #view,.dxApp #session{min-width:0;max-width:none}
+.dxApp #view>section,.dxApp #view .card,.dxApp .dxPaper,.dxApp #view .dual>section,.dxApp #view .d25{border:1px solid var(--line);background:var(--paper);border-radius:17px;box-shadow:0 2px 5px #1e376308,0 8px 24px #1e376305;margin:0 0 15px;color:var(--ink)}
+.dxApp .dxPaper{padding:18px 22px}
+.dxHead>div,.dxTabs,.dxTasks,.dxTasks>b,.dxPanel summary,.dxSelector,.dxHead .dxBadge{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dxHead>div:first-child{justify-content:space-between}
+.dxApp .dxHead h1{margin:0 0 4px;color:var(--ink);font-size:26px;letter-spacing:-.6px;line-height:1.22;font-weight:650}
+.dxHead .dxBadge{display:inline-flex;font-size:13px;border-radius:20px;background:#ecfcf5;color:#087a60;border:1px solid #94ebc9;padding:4px 11px;font-weight:600;margin-left:6px;gap:5px}
+.dxHead .dxBadge svg{width:15px}.dxApp .dxSelector{flex-wrap:nowrap;color:#8595b5;max-width:100%}
+.dxSelector select{width:min(310px,37vw);min-width:0;color:var(--ink);background:var(--paper);border:1px solid #cad7f3;border-radius:11px;padding:10px 14px;font-size:15px;font-weight:600;min-height:45px}
+.dxTools{border-top:1px dashed var(--line);margin-top:14px;padding-top:12px}
+.dxTools span{flex:1}.dxApp .dxSea,.dxApp .dxPrimary{background:linear-gradient(110deg,#149686,#18a3d4);color:white;border:none;box-shadow:0 5px 13px #139e9f32}
+.dxApp .dxPrimary{background:linear-gradient(110deg,#3255ec,#733ce8);box-shadow:0 5px 14px #514cee38}
+.dxApp .dxPaper button:hover{border-color:#8da6ed;box-shadow:0 3px 10px #1e37631c}
+.dxApp .dxTasks{padding:14px 16px;gap:10px}
+.dxTasks>b{color:var(--muted);font-size:13px;letter-spacing:.5px;margin-right:6px}
+.dxTasks button{flex:auto;font-weight:500;text-align:left;background:#f9fbff;padding:10px;min-height:50px;font-size:14px}
+.dxTasks strong{color:#2d50d1;font-size:20px}
+.dxTasks button:first-of-type{border-color:#ffd2d3;background:#fff6f6}.dxTasks button:first-of-type strong{color:#df2439}
+.dxTasks button:last-child strong{color:#733ce8}
+.dxTabs,.dxApp .vtools,.dxApp #session .sub{display:flex;align-items:center;gap:6px;background:#edf1f9;border-radius:13px;padding:7px;border:1px solid var(--line);margin:0 0 15px;flex-wrap:wrap}
+.dxTabs button,.dxApp .vtools button,.dxApp #session .sub button{border:none;background:none;color:var(--muted);font-weight:600;font-size:14px;padding:8px 12px;min-height:37px}
+.dxTabs button:first-child,.dxTabs button:hover,.dxApp .vtools button:hover,.dxApp #session .sub button.on,.dxApp #session .sub button:hover{background:var(--paper);box-shadow:0 2px 6px #1b2d551c;color:var(--blue)}
+.dxApp .dxPanel{padding:0}.dxPanel summary{cursor:pointer;padding:16px 21px;font-size:17px;font-weight:650;list-style:none}
+.dxPanel summary svg{color:var(--blue)}.dxPanel summary svg:last-child{margin-left:auto}.dxPanel:not([open]) summary svg:last-child{transform:rotate(-90deg)}
+.dxCards{border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;padding:18px 20px}
+.dxCards button{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:16px;border:1px solid var(--line);border-left:4px solid var(--accent);color:var(--ink);background:var(--paper);min-width:0;overflow-wrap:anywhere}
+.dxCards span,.dxCards small{color:var(--muted);font-size:13px;font-weight:500}.dxCards span{text-transform:uppercase;font-weight:700;letter-spacing:.25px}
+.dxCards strong{font-size:27px;line-height:1.1;letter-spacing:-.6px}.dxCards button div{background:#e9eff9;height:8px;border-radius:6px}.dxCards i{display:block;height:100%;background:var(--accent);border-radius:6px}
+.dxApp #view .hero,.dxApp #view .studioHead,.dxApp #view .shortcut{background:linear-gradient(115deg,#192f76,#3854cc 65%,#245d99);color:white;border-radius:16px;padding:22px}
+.dxApp #view .hero :is(h1,h2,p,small,b){color:white}.dxApp #view .hero:before,.dxApp #view .hero:after{display:none}
+.dxApp #view :is(.scroll,table){max-width:100%}.dxApp #view th{background:#eff3fc;color:#53658a}.dxApp #view :is(input,select,textarea){border-radius:10px}
+.dxApp :focus-visible{outline:3px solid #17bacb;outline-offset:2px}
+.dxApp.dxNight{background:#10172b}.dxNight>main,.dxNight>footer,.dxNight>dialog{filter:invert(.91) hue-rotate(180deg)}
+@media(min-width:981px){body.dxFold{--side:0px}.dxFold .dxSide{display:none!important}}
+@media(max-width:1260px){#dxBar .dxYear,#dxBar .dxWho span{display:none}.dxCards{gap:9px;padding:14px}.dxCards button{padding:12px}}
+@media(max-width:980px){body.dxApp{--side:0px}body.dxApp .dxSide{width:274px;display:none}body.dxOpen .dxSide{display:block}body.dxOpen #dxMask{position:fixed;inset:0;z-index:105;background:#09143877}}
+@media(max-width:760px){.dxCards{grid-template-columns:repeat(2,minmax(0,1fr))}#dxBar{gap:4px;height:58px;padding:0 6px}#dxBar .dxQuick{width:36px}#dxBar .dxQuick :is(span,kbd),#dxBar .dxPlain:last-child,.dxTools>span{display:none}#dxBar .dxIcon{width:33px}#dxBar .dxTitle{font-size:12px}#dxBar small{font-size:11px}body.dxApp>main{padding:72px 10px 18px}.dxApp .dxPaper:not(.dxPanel){padding:14px}.dxApp .dxHead h1{font-size:22px}.dxSelector{width:100%}.dxSelector select{width:100%}.dxTools button,.dxTabs button{font-size:13px;padding:7px 9px}.dxCards button{padding:10px}.dxCards strong{font-size:22px}.dxCards span,.dxCards small{font-size:12px}.dxTasks button{justify-content:flex-start}.dxTabs{overflow:auto;flex-wrap:nowrap}.dxTabs button{white-space:nowrap}.dxApp #view .dual{grid-template-columns:1fr}}
+@media print{.dxSide,#dxBar,.dxTabs,.dxTools,.dxApp #session,.dxApp .vtools{display:none!important}body.dxApp>main{margin:0;padding:0;filter:none}.dxApp .dxPaper{break-inside:avoid}}
+:fullscreen body.dxApp{--side:0px}:fullscreen .dxSide{display:none!important}
+
+.dxApp #view .dxPaper .dxSelector select,.dxApp #view #dxPeriod select{padding:9px 14px;max-width:100%;margin:0}
+.dxApp #dxPeriod{min-width:0}
+.dxApp .dxSide #dxFind{margin:0;box-shadow:none}
+.dxApp #view>section,.dxApp #view .dxPanel{scroll-margin-top:78px}
+.dxApp .dxHead h1{background:none;-webkit-text-fill-color:currentColor}
+.dxApp .dxHead .dxBadge{vertical-align:middle}
+.dxApp #session:empty{display:none}
+.dxApp .dxHead .dxSelector label{margin:0}
+.dxApp .dxSide a{cursor:pointer}
+@media print{body.dxApp .dxSide,body.dxApp #dxBar{display:none!important}body.dxApp>main{margin:0!important;padding:0!important}}
+
+.dxApp #dxControls>.sub:first-child{background:#edf1f9;border:1px solid var(--line);border-radius:13px;display:flex;gap:6px;padding:7px;flex-wrap:wrap;margin-bottom:12px}
+.dxApp #dxControls>.sub:first-child button{background:none;color:var(--muted);font-weight:600;font-size:14px;padding:8px 12px;min-height:37px;border:0;border-radius:10px}
+.dxApp #dxControls>.sub:first-child button:is(:hover,.on){color:var(--blue);background:#fff;box-shadow:0 2px 6px #1b2d551c}
+.dxApp #dxControls>.sub+div{flex-wrap:wrap;overflow:auto}
+.dxApp .dxSide nav>button:hover,.dxApp #nav>button:hover{color:white}
+.dxApp .dxQuick:hover,.dxApp button:focus-visible{cursor:pointer}
+html{scroll-padding-top:72px}
+@media(max-width:500px){#dxBar .dxWho i{width:30px;height:30px}#dxBar button{padding:4px}#dxBar .dxTitle{font-size:11px}#dxBar .dxTitle small{font-size:11px}.dxApp .dxHead h1{font-size:21px}.dxApp .dxHead .dxBadge{margin:4px 0}}
+
+</style></head><body><header><b><span>DTI</span> Gia Lai</b><small>Chỉ số chuyển đổi số cấp tỉnh　 /　 Bản nghiên cứu công khai</small></header><div class="strip"><nav aria-label="Chức năng"></nav></div><main id="view"></main><dialog id="detail"></dialog><footer>DTI Gia Lai là bản nghiên cứu độc lập. Nguồn số liệu gồm bảng điểm DTI 2022–2025 và điểm chốt Gia Lai 2025. <a href="https://dti.gov.vn/xep-hang-2024" rel="noopener">Đối chiếu trên cổng DTI</a>. Các dự báo và phân công chỉ minh họa kịch bản. Bản trên máy và kịch bản lưu trong trình duyệt. Chỉ gửi dữ liệu lên Supabase khi dùng chức năng đồng bộ. Sao lưu JSON trước khi chuyển máy hoặc xóa dữ liệu web.</footer><script src="./figures.js?v=8.0"></script><script src="./jszip.min.js"></script><script src="./csv.min.js"></script><script src="./supabase.min.js"></script><script src="./connection.js"></script><script src="./common.js?v=8.0"></script><script src="./model.js?v=8.0"></script><script src="./public.js?v=8.0"></script></body></html>

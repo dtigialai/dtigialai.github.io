@@ -150,9 +150,42 @@ function radarBody(){
 }
 
 
+let dashPack=4
+function dtiHome(){
+ const p=packs[dashPack]||referencePack(),a=p.data.find(x=>x.name===gl),r=compute()
+ const fields=[0,p.metrics.length-3,p.metrics.length-2,p.metrics.length-1]
+ const cards=fields.map((j,k)=>{
+  const v=a.scores[j],avg=p.data.reduce((s,x)=>s+x.scores[j],0)/p.data.length
+  return [['DTI tổng thể','Chính quyền số','Kinh tế số','Xã hội số'][k],f(v),'Hạng '+a.rank[j]+'/'+p.data.length+' · TB '+f(avg),100*v,['#3657e8','#f39825','#834fea','#10a490'][k],'index=dashPack;metric='+j+';go(2)']
+ })
+ const {head,btn,tasks,cards:render}=Desk
+ const header=head('Dashboard toàn tỉnh','Chỉ số DTI '+p.year,'Số liệu đã chốt',sel('',packs.map(label),dashPack,'dashPack=radarIndex=+this.value;radarPeer=String();draw()').replace('<label>','').replace('</label>','').replace('<select','<select aria-label="Kỳ báo cáo"'),btn('Xuất Excel','exportDash()','save')+btn('Mô phỏng 2026','openStudio(0)','trend','dxPrimary')+btn('Lập kế hoạch','launchPlan()','layers'))
+ return header+tasks('MỤC TIÊU 2026',[
+ ['Top '+scenario.target,'thứ hạng mục tiêu','openStudio(0)','goal'],
+ [pts(r.need),'điểm cần tăng','openStudio(1)','trend'],
+ [r.list.filter(i=>i.gain>0).length,'chỉ số cần cải thiện','launchPlan()','list']
+ ])+`<div class="dxTabs">${btn('Tổng quan','scrollTo(0,0)','star')}${btn('So sánh tỉnh',"document.getElementById('radar').scrollIntoView()",'globe')}${btn('Điểm chốt 2025','show25=true;go(1)','layers')}${btn('Xếp hạng','index=dashPack;metric=0;go(2)','chart')}${btn('Tiến độ','localBoard()','list')}</div>`+render(cards,'Tổng quan nhanh · '+p.year)+radarBlock()+DTI25.panel(referencePack())+introStudio()+summary25()
+}
+function exportDash(){
+ const p=packs[dashPack]
+ return writeSheets([['DTI '+p.year,[['Địa phương',...p.metrics,...p.metrics.map(x=>'Hạng '+x)],...p.data.map(x=>[x.name,...x.scores,...x.rank])]]],'DTI-'+p.year+'-'+p.data.length+'.xlsx')
+}
+function sidePublic(){
+ const l=location.pathname.startsWith('/workspace/')
+ const groups=[
+ [['Dashboard toàn tỉnh',()=>go(0),'chart',page===0&&!shareMode()],['Xếp hạng toàn quốc',()=>go(2),'globe',page===2&&!shareMode()],['So sánh các tỉnh',()=>{go(0);$('radar').scrollIntoView()},'layers']],
+ [['Điểm chốt 2025',()=>{show25=true;go(1)},'list',menuIndex()===1],['Kê khai, thẩm định',()=>l||identity?Assessment.call():openCloud(),'layers']],
+ [['Dự báo thứ hạng',()=>openStudio(0),'trend',page===3&&studioTab===0],['Kiểm soát điểm',()=>openStudio(1),'goal',page===3&&studioTab===1],['So sánh kịch bản',()=>openStudio(2),'layers',page===3&&studioTab===2],['Biến động các năm',()=>{show25=false;go(1)},'chart',page===1&&!show25]],
+ [['Kế hoạch cải thiện',launchPlan,'list',page===4&&!tracking&&!shareMode()],['Tiến độ thực hiện',localBoard,'chart',page===4&&tracking&&!shareMode()]],
+ [['Báo cáo trên máy',()=>go(5),'save',page===5&&!shareMode()],['Trung tâm dữ liệu',()=>l||identity?Hub.open():openCloud(),'layers'],['Đồng bộ cơ quan',openCloud,'user',shareMode()],...(l?[['Hồ sơ nội bộ',()=>location.href='/','exit']]:[])]
+ ]
+ Desk.mount(document.querySelector('nav'),groups,identity|| (l?'Nội bộ':'Khách'),identity?'Đã đăng nhập':'Tra cứu DTI',['openCloud()',identity?'signOutCloud()':''],groups.flat().find(x=>x[3])?.[0]||groupsV2[menuIndex()])
+}
+
+
 function overview(){
 let ref=referencePack(),a=ref.data.find(x=>x.name===gl),b=at(2),c=at(2,bd),avg=ref.data.reduce((s,x)=>s+x.scores[0],0)/34
-return (location.origin==='https://mr52114.github.io'?'<section><h2>Địa chỉ mới của DTI Gia Lai</h2><p>Nếu đã lưu kế hoạch riêng, hãy xuất bản lưu trên trang này rồi nhập ở mục Quản trị và báo cáo tại địa chỉ mới.</p><div class="row"><button onclick="archiveBrowser()">Xuất bản lưu trình duyệt</button><a href="https://dtigialai.github.io/" target="_blank" rel="noopener noreferrer">Mở dtigialai.github.io</a></div></section>':'')+hero('Chỉ số chuyển đổi số Gia Lai','Tra cứu DTI 2022–2025, điểm chốt Gia Lai 2025 và kịch bản năm 2026.')+DTI25.panel(ref)+stats([['Gia Lai · 2025',f(a.scores[0]),'Hạng theo bảng '+a.rank[0]+'/34'],['Trung bình cấp tỉnh',f(avg),'Năm 2025'],['Hà Nội · 2025',f(ref.data.find(x=>x.name==='TP. Hà Nội').scores[0]),'Điểm DTI tổng thể'],['Dư địa lý thuyết',f(299.18,2),'47 chỉ số · thang 1.000']])+introStudio()+radarBlock()+summary25()+
+return (location.origin==='https://mr52114.github.io'?'<section><h2>Địa chỉ mới của DTI Gia Lai</h2><p>Nếu đã lưu kế hoạch riêng, hãy xuất bản lưu trên trang này rồi nhập ở mục Quản trị và báo cáo tại địa chỉ mới.</p><div class="row"><button onclick="archiveBrowser()">Xuất bản lưu trình duyệt</button><a href="https://dtigialai.github.io/" target="_blank" rel="noopener noreferrer">Mở dtigialai.github.io</a></div></section>':'')+dtiHome()+
 '<div class="dual"><section><h2>Diễn biến DTI tổng thể</h2><small>Cùng phạm vi 63 tỉnh, thành trước hợp nhất</small>'+chart(0)+'<button onclick="show25=false;go(1)">So sánh từng chỉ số →</button></section><section><div class="row"><h2>Gia Lai theo 8 nhóm</h2><small>Điểm chốt 2025</small></div>'+groups.map(g=>{const v=items.filter(i=>i.group===g.id),n=v.reduce((a,i)=>a+DTI25.final[i.id],0),m=v.reduce((a,i)=>a+i.max,0);return '<div class="row"><span>'+g.name+'</span><b>'+f(n,2)+' / '+m+'</b></div>'+bar(n/m,'#2064c5')}).join('')+'</section></div><section><h2>Phạm vi dữ liệu</h2>Hai bảng năm 2024 phản ánh địa giới khác nhau. Bảng 34 tỉnh sử dụng kết quả quy đổi sau hợp nhất. Không coi chênh lệch giữa hai bảng là mức tăng trưởng theo thời gian.<div class="quick"><button onclick="go(2)">Xếp hạng toàn quốc</button><button class="go" onclick="openStudio(0)">Thử mục tiêu 2026 →</button></div></section>'
 }
 function compare(){
@@ -422,7 +455,8 @@ function go(i){if(location.hash&&i!==4)history.replaceState(null,"",location.pat
 function draw(){
  persist()
  navV2()
-$('view').innerHTML=toolsV2()+[overview,compare,rank,forecast,tasks,reportCenter][page]()
+ sidePublic()
+$('view').innerHTML=(page?toolsV2():'')+[overview,compare,rank,forecast,tasks,reportCenter][page]()
 if(page===2)ranks()
 }
 function loadSection(){
@@ -624,6 +658,7 @@ function cloudTop(){
 function renderCloud(){
  if(!shareMode())return
  navV2()
+ sidePublic()
  const info='<div id="sharedNotice" role="status">'+safe(cloudNotice)+'</div>'
  $('view').innerHTML=toolsV2()+cloudTop()+info+(!client?'<section><h2>Chưa kết nối cơ sở dữ liệu</h2><p>Chưa có cấu hình Supabase cho trang này. Dữ liệu trên máy vẫn được giữ riêng.</p><button onclick="localBoard()">Mở tiến độ trên máy</button></section>':!identity?
  `<section class="cloudLogin"><h2>Đăng nhập cơ quan, đơn vị</h2><form onsubmit="event.preventDefault();passwordLogin(this)"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Mật khẩu DTI Public<input type="password" name="pass" autocomplete="current-password" required></label><button class="go">Đăng nhập</button></form><p>Lần đầu đăng nhập cần mở thư mời hoặc liên kết kích hoạt do quản trị viên cấp. Sau đó chọn Đặt mật khẩu.</p><h3>Đăng nhập bằng liên kết email</h3><form onsubmit="event.preventDefault();emailLogin(this)"><label>Email đã được cấp quyền<input type="email" name="email" required autocomplete="email"></label><button class="go">Gửi liên kết đăng nhập</button></form><p class="muted">Mở liên kết trên cùng trình duyệt. Nếu hộp thư không nhận được email, đề nghị quản trị viên cấp liên kết một lần. Máy dùng chung cần đăng xuất sau khi làm việc.</p>${settings.google?'<button onclick="googleLogin()">Đăng nhập bằng Google</button>':''}</section>`:

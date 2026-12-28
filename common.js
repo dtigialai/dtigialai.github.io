@@ -210,3 +210,109 @@ const DTI25=(()=>{
  }
  return {final,anchor,growth,panel,trend,legacy}
 })()
+
+
+// Shared navigation and dashboard controls
+const Desk=(()=>{
+ const el=id=>document.getElementById(id)
+ const paths={
+  menu:'M3 5h18M3 12h18M3 19h18',search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0M16 16l6 6',
+  chart:'M3 3v18h18M8 16V9m5 7V4m5 12v-5',layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+  globe:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20',
+  goal:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 11v2',
+  list:'M9 5h12M9 12h12M9 19h12M2 5l1 1 3-3M2 12l1 1 3-3M2 19l1 1 3-3',
+  star:'M10 4q0 8 8 8-8 0-8 9 0-9-8-9 8 0 8-8M19 2v6m-3-3h6M19 16v5m-2.5-2.5h5',
+  trend:'M2 18l7-8 4 4 8-10M14 4h7v7',
+  screen:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',save:'M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6',
+  moon:'M20 15A9 9 0 0 1 9 3a9.5 9.5 0 1 0 11 12Z',user:'M17 7a5 5 0 1 1-10 0 5 5 0 0 1 10 0M3 22a9 8 0 0 1 18 0',
+  help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4 3q-1 .5-1 2M12 17v.2',
+  warn:'M12 2 1 21h22zM12 9v5m0 3v.2',tick:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M7 12l3 3 7-7',
+  down:'M6 9l6 6 6-6',calendar:'M3 5h18v16H3zM3 10h18M8 2v6m8-6v6',exit:'M14 3h7v18h-7M2 12h14m-5-5 5 5-5 5',
+  print:'M6 8V2h12v6M6 17H2V8h20v9h-4M6 14h12v8H6z'
+ }
+ const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[k]||paths.chart}"/></svg>`
+ const btn=(label,click,k,c='')=>`<button type="button" title="${label}" aria-label="${label}" class="${c}" onclick="${click}">${icon(k)}${c.includes('dxIcon')?'':label}</button>`
+ const read=k=>{try{return localStorage.getItem('dti.ui.'+k)}catch{}}
+ const save=(k,v)=>{try{localStorage.setItem('dti.ui.'+k,v)}catch{}}
+ const mini=()=>matchMedia('(max-width:980px)').matches
+ function toggle(){
+  if(mini())document.body.classList.toggle('dxOpen')
+  else save('fold',document.body.classList.toggle('dxFold')?'1':'0')
+ }
+ function night(){save('dark',document.body.classList.toggle('dxNight')?'1':'0')}
+ function search(){
+  document.body.classList.remove('dxFold');document.body.classList.add('dxOpen')
+  el('dxFind').focus();el('dxFind').select()
+ }
+ function filter(v){
+  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d')
+  const q=norm(v.trim())
+  let n=0
+  for(const box of document.querySelectorAll('.dxLinks')){
+   const head=box.previousElementSibling,all=norm(head.textContent).includes(q)
+   let found=false
+   for(const link of box.children){
+    link.hidden=!all&&!norm(link.textContent).includes(q)
+    if(!link.hidden){found=true;n++}
+   }
+   box.hidden=head.hidden=!found
+   box.classList.toggle('dxShut',!q&&read(head.textContent)==='1')
+  }
+  el('dxEmpty').hidden=!!n
+ }
+ function close(){document.body.classList.remove('dxOpen');if(el('dxFind')){el('dxFind').value='';filter('')}}
+ function present(){
+  if(!document.fullscreenEnabled)return window.print()
+  if(document.fullscreenElement)document.exitFullscreen()
+  else document.documentElement.requestFullscreen().catch(()=>window.print())
+ }
+ function help(){
+  el('dxHelp').showModal()
+ }
+ function reset(){
+  for(const k of ['dxBar','dxMask','dxHelp','dxBrand'])el(k)?.remove()
+  document.body.classList.remove('dxApp','dxOpen','dxFold','dxNight')
+ }
+ function mount(nav,groups,who,role,actions,here){
+  if(!el('dxBar')){
+   document.body.classList.add('dxApp')
+   document.body.classList.toggle('dxFold',read('fold')==='1')
+   document.body.classList.toggle('dxNight',read('dark')==='1')
+   nav.parentElement.classList.add('dxSide')
+   nav.insertAdjacentHTML('beforebegin',`<div id="dxBrand"><div class="dxLogo"><i></i><i></i><i></i></div><div>Chỉ số DTI<small>Tỉnh Gia Lai</small></div></div>`)
+   el('dxBrand').insertAdjacentHTML('beforeend',`<label>${icon('search')}<input id="dxFind" type="search" placeholder="Tìm chức năng..." aria-label="Tìm chức năng" oninput="Desk.filter(this.value)"></label><small hidden id="dxEmpty">Không có chức năng phù hợp</small>`)
+   document.body.insertAdjacentHTML('beforeend',`<div id="dxMask" onclick="Desk.close()"></div><div id="dxBar"></div><dialog id="dxHelp"><button style="float:right" onclick="this.parentNode.close()">Đóng</button><h2>Hướng dẫn nhanh</h2><p><b>Ctrl + K</b> tìm chức năng theo tên, có thể gõ không dấu.</p><p><b>Ctrl + B</b> ẩn hoặc hiện menu. Dùng Esc để thoát trình chiếu.</p><p>Chọn Quản lý chỉ số để mở dữ liệu. Tại Phân tích và dự báo, chọn mục tiêu và kiểm tra giả định trước khi lập kế hoạch.</p><p>Các mục hiển thị tùy quyền của tài khoản. Điểm dự báo chỉ dùng để mô phỏng.</p></dialog>`)
+   el('dxFind').onkeydown=e=>{if(e.key==='Enter')nav.querySelector('.dxLinks a:not([hidden])')?.click()}
+  }
+  const heads=[...nav.querySelectorAll(':scope>button')]
+  heads.forEach((h,j)=>{
+   h.querySelector('svg')?.remove()
+   const group=groups[j]||[]
+   const box=document.createElement('div');box.className='dxLinks'
+   group.forEach(([label,action,k,active])=>{
+    const a=document.createElement('a');a.href='#';a.innerHTML=icon(k);a.append(label)
+    if(active)a.setAttribute('aria-current','page')
+    a.onclick=e=>{e.preventDefault();close();action()}
+    box.append(a)
+   })
+   h.after(box)
+   h.insertAdjacentHTML('beforeend',icon('down'))
+   h.querySelector('svg').onclick=e=>{e.stopPropagation();save(h.textContent,box.classList.toggle('dxShut')?'1':'0')}
+   h.addEventListener('click',close)
+  })
+  filter(el('dxFind').value)
+  el('dxBar').innerHTML=`${btn('Ẩn hiện menu','Desk.toggle()','menu','dxIcon dxPlain')}<div class="dxTitle">HỆ THỐNG THÔNG TIN DTI <b>GIA LAI</b><small></small></div><span class="dxYear">Năm 2026</span><button class="dxQuick" onclick="Desk.search()">${icon('search')}<span>Tìm nhanh...</span><kbd>Ctrl K</kbd></button>${btn('Sáng / tối','Desk.night()','moon','dxIcon')}${btn('Hướng dẫn','Desk.help()','help','dxIcon')}<button class="dxWho" onclick="${actions[0]}"><i></i><span><strong></strong><small></small></span></button>${actions[1]?btn('Đăng xuất',actions[1],'exit','dxIcon dxPlain'):''}`
+  for(const [sel,val] of [['.dxTitle small',here],['.dxWho i',who[0]],['.dxWho strong',who],['.dxWho small',role]])el('dxBar').querySelector(sel).textContent=val
+ }
+ document.addEventListener('keydown',e=>{
+  if(!el('dxBar')||document.querySelector('dialog[open]'))return
+  if(e.key==='Escape')close()
+  if(e.ctrlKey&&['k','b'].includes(e.key.toLowerCase())){e.preventDefault();e.key.toLowerCase()==='k'?search():toggle()}
+ })
+ function head(title,period,status,selector,tools){
+  return `<div class="dxPaper dxHead"><div><div><h1>${title}</h1><b>${period}</b> <span class="dxBadge">${icon('tick')}${status}</span></div><div class="dxSelector">${icon('calendar')}${selector}</div></div><div class="dxTools">${btn('Trình chiếu','Desk.present()','screen')}${btn('In / PDF','window.print()','print','dxSea')}<span></span>${tools}</div></div>`
+ }
+ const tasks=(name,a)=>`<div class="dxPaper dxTasks"><b>${icon('warn')}${name}</b>${a.map(([v,l,c,k])=>`<button onclick="${c}">${icon(k)}<strong>${v}</strong>${l}</button>`).join('')}</div>`
+ const cards=(a,title='Tổng quan nhanh')=>`<details class="dxPaper dxPanel" open><summary>${icon('star')}${title}${icon('down')}</summary><div class="dxCards">${a.map(([l,v,n,p,c,fn])=>`<button onclick="${fn}" style="--accent:${c}"><span>${l}</span><strong>${v}</strong><div><i style="width:${Math.min(100,Math.max(0,p||0))}%"></i></div><small>${n}</small></button>`).join('')}</div></details>`
+ return {mount,reset,close,filter,night,toggle,search,present,help,head,tasks,cards,btn,icon}
+})()
