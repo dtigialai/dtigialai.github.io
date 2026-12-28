@@ -48,7 +48,8 @@ window.DTIRace=(()=>{
  function rivals(p,g,s=0){return projected(p,g,s).filter(x=>x.name!==home).sort((a,b)=>b.score-a.score)}
  function desc(g,shift=0){
  const extra=shift?' '+(shift>0?'+':'')+fmt(shift)+' DTI':''
- if(!g)return 'Mức cộng cuối kỳ '+fmt(shift)
+ if(!g)return 'Giữ nguyên đối thủ · cộng cuối kỳ '+fmt(shift)
+ if(g.method==='flat'&&g.rows.every(r=>r[0]===home||r.at(-1)===DTI25.trend))return '2026 tăng '+fmt(DTI25.trend,2)+'%'+extra
  const vals=g.rows.filter(x=>x[0]!==home).flatMap(x=>x.slice(1))
  return (g.method==='history'?'Lịch sử · ':g.method==='custom'?'Tùy chỉnh · ':'')+(Math.min(...vals)===Math.max(...vals)?fmt(vals[0],g.mode==='pct'?2:4):fmt(Math.min(...vals),g.mode==='pct'?2:4)+' đến '+fmt(Math.max(...vals),g.mode==='pct'?2:4))+' '+labels[g.mode]+extra
  }
@@ -69,14 +70,14 @@ window.DTIRace=(()=>{
  return [['Phương án',desc(g,shift)],['DTI nền Gia Lai',anchor,'Năm tham chiếu',p.year],['Hạng 2026','Địa phương','DTI '+p.year,...yrs(p).flatMap(y=>['Tăng '+y+' ('+(labels[g?.mode]||'DTI/năm')+')','DTI '+y+' trước điều chỉnh']),'DTI cuối kỳ','Chênh với Gia Lai'],...lineup(p,g,shift,anchor,after).map(x=>[x.rank,x.name,x.raw,...x.rates.flatMap((v,i)=>x.name===home&&!g?.gl?['','']:[v,x.values[i]]),x.score/10000,(x.score-after)/10000])]
  }
  function comparison(ppHistory,p,base,after,target,margin,recognition){
- const variants=[0,1,3,5,7,'history'].map(val=>{
+ const variants=[0,1,3,5,7,DTI25.trend,'history'].map(val=>{
  const history=val==='history'
  const g={mode:'pct',year:p.year,gl:false,rows:p.data.map(x=>[x.name,...yrs(p).map(()=>history?historyRate(ppHistory,x.name)??0:val)])}
  const other=rivals(p,g)
  const cutoff=(other[target-1]?other[target-1].score+1:0)+Math.round(margin*10000)
  return '<tr><td>'+(history?'Theo lịch sử':val+'%/năm')+'</td><td>'+(1+other.filter(x=>x.score>=after).length)+'/34</td><td>'+ (cutoff>10000?'Vượt thang':fmt(cutoff/10000))+'</td><td>'+(cutoff>10000?'—':fmt(Math.max(0,Math.ceil((cutoff-tick(base))*1000/recognition-1e-8)/100),2))+'</td></tr>'
  })
- return '<details><summary>So sánh 6 phương án tăng trưởng của 33 địa phương</summary><p>Giữ nguyên DTI Gia Lai sau kế hoạch. Mỗi phép thử thay toàn bộ giả định của 33 địa phương khác, không cộng thêm mức điều chỉnh cuối kỳ. Nhu cầu điểm tính từ điểm nền Gia Lai. Lịch sử là tốc độ tăng bình quân kép 2022–2024 theo tên cũ, chưa phản ánh đủ địa giới mới.</p><div class="raceScroll"><table><thead><tr><th>Phương án</th><th>Hạng Gia Lai</th><th>Ngưỡng Top '+target+'</th><th>Điểm tự chấm cần tăng</th></tr></thead><tbody>'+variants.join('')+'</tbody></table></div></details>'
+ return '<details><summary>So sánh 7 phương án tăng trưởng của 33 địa phương</summary><p>Giữ nguyên DTI Gia Lai sau kế hoạch. Mỗi phép thử thay toàn bộ giả định của 33 địa phương khác, không cộng thêm mức điều chỉnh cuối kỳ. Nhu cầu điểm tính từ điểm nền Gia Lai. Lịch sử là tốc độ tăng bình quân kép 2022–2024 theo tên cũ, chưa phản ánh đủ địa giới mới.</p><div class="raceScroll"><table><thead><tr><th>Phương án</th><th>Hạng Gia Lai</th><th>Ngưỡng Top '+target+'</th><th>Điểm cần tăng</th></tr></thead><tbody>'+variants.join('')+'</tbody></table></div></details>'
  }
  const css=`<style>
  .racebox,.raceDialog{font:14px/1.5 "Segoe UI",Arial,sans-serif;color:#183652;background:white;border:1px solid #d3e0ec;border-radius:16px;padding:18px;margin:16px 0}
@@ -184,4 +185,19 @@ window.DTIRace=(()=>{
  preview();dialog.showModal()
  }
  return {valid,projected,rivals,desc,editor,panel,sheet,historyRate}
+})()
+
+const DTI25=(()=>{
+ const final={"1.1": 10, "1.2": 10, "1.3": 10, "1.4": 10, "1.5": 10, "2.1": 10, "2.2": 10, "2.3": 10, "2.4": 10, "3.1": 30, "3.2": 30, "3.3": 30, "3.4": 0, "3.5": 30, "3.6": 30, "3.7": 20, "4.1": 10, "4.2": 30, "4.3": 0, "4.4": 20, "4.5": 0, "4.6": 8, "5.1": 20, "5.2": 2.63, "5.3": 10, "5.4": 10, "5.5": 10, "5.6": 10, "5.7": 10, "5.8": 10, "6.1": 0, "6.2": 20, "6.3": 16.25, "6.4": 0, "6.5": 20, "6.6": 13.48, "6.7": 10, "6.8": 9.7, "6.9": 29.4, "7.1": 18.43, "7.2": 12.6, "7.3": 20, "7.4": 20, "7.5": 8.76, "8.1": 44.41, "8.2": 19.17, "8.3": 27.99}
+ const total=Object.values(final).reduce((a,v)=>a+Math.round(v*100),0)
+ const anchor=Math.round(total/10)/10000
+ const trend=Math.round((.7681/.7005-1)*10000)/100
+ const known={'TP. Hà Nội':.8879,'TP. Hồ Chí Minh':.8739,'TP. Hải Phòng':.8527,'Gia Lai':anchor}
+ function growth(p){
+  return {mode:'pct',method:'flat',gl:false,year:p.year,rows:p.data.map(x=>[x.name,...(p.year===2024?[known[x.name]?100*(known[x.name]/x.scores[0]-1):trend]:[]),x.name==='Gia Lai'?0:trend])}
+ }
+ function panel(p){
+  return `<section class="card"><h2>DTI 2025 · Kết quả công bố</h2><p>Gia Lai <b>700,82 / 1.000</b> · Quy đổi <b>0,7008</b> · Không gán hạng. Trung bình cấp tỉnh <b>0,7681</b> · Hà Nội <b>0,8879</b>.</p><p>Gia Lai thấp hơn trung bình 67,28 điểm trên thang 1.000. Dư địa lý thuyết 299,18 điểm.</p><small>Gia Lai theo điểm chốt 47 chỉ số. <a href="https://moc.gov.vn/vn/tin-tuc/1173/98768/bo-xay-dung-xep-thu-2-ve-chi-so-chuyen-doi-so-nam-2025-trong-khoi-bo-nganh.aspx" target="_blank" rel="noopener">Nguồn số liệu toàn quốc</a>. ${p.year===2024?'Chưa có bảng đầy đủ 34 địa phương năm 2025. Kịch bản mặc định dùng điểm 2025 của Hà Nội, TP.HCM và Hải Phòng, ước tính 30 địa phương còn lại từ 2024.':'Đã có bảng 34 địa phương năm 2025.'} Mặc định cho 33 địa phương khác tăng ${trend.toFixed(2).replace('.',',')}% năm 2026 theo biến động trung bình 2024–2025. Hạng năm 2026 chỉ là mô phỏng.</small></section>`
+ }
+ return {final,anchor,growth,panel,trend}
 })()
